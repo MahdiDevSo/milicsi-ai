@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { MessageSquare, Plus, Sparkles } from "lucide-react";
 
 import {
@@ -9,55 +8,52 @@ import {
 
 interface SidebarNavigationProps {
   collapsed?: boolean;
-  onNavigate?: () => void;
+  onNewChat: () => void;
 }
 
 export function SidebarNavigation({
   collapsed = false,
-  onNavigate,
+  onNewChat,
 }: SidebarNavigationProps) {
-  // Shared styles for the New Chat link
+  // Shared styles for the New Chat button
   const newChatClasses = `
-    flex min-h-11 items-center rounded-lg
+    flex min-h-11 w-full items-center rounded-lg
     bg-primary px-3 text-sm font-medium
-    text-primary-foreground
-    transition-colors hover:opacity-90
-    focus-visible:outline-2
-    focus-visible:outline-offset-2
-    focus-visible:outline-ring
+    text-primary-foreground transition-opacity
+    hover:opacity-90 focus-visible:outline-2
+    focus-visible:outline-offset-2 focus-visible:outline-ring
     ${collapsed ? "justify-center" : "gap-3"}
   `;
 
-  // Reusable New Chat link
-  const newChatLink = (
-    <Link
-      href="/"
-      onClick={onNavigate}
+  const newChatButton = (
+    <button
+      type="button"
+      onClick={onNewChat}
       aria-label="New chat"
       className={newChatClasses}
     >
       <Plus size={19} aria-hidden="true" />
 
       {!collapsed && <span>New chat</span>}
-    </Link>
+    </button>
   );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* New chat navigation */}
+      {/* New conversation action */}
       <div className="px-3 pt-5">
         {collapsed ? (
           <Tooltip>
-            <TooltipTrigger render={newChatLink} />
+            <TooltipTrigger render={newChatButton} />
 
             <TooltipContent side="right">New chat</TooltipContent>
           </Tooltip>
         ) : (
-          newChatLink
+          newChatButton
         )}
       </div>
 
-      {/* Conversation history */}
+      {/* Conversation history placeholder */}
       <nav
         aria-label="Conversation history"
         className="min-h-0 flex-1 overflow-y-auto px-3 py-7"
@@ -83,7 +79,7 @@ export function SidebarNavigation({
         </div>
       </nav>
 
-      {/* Workspace feature indicator */}
+      {/* Workspace indicator */}
       <div className="border-t border-line px-3 py-4">
         <div
           className={`flex items-center text-muted-foreground ${

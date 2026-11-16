@@ -24,6 +24,9 @@ export function ChatShell() {
   // Application theme state
   const [theme, setTheme] = useState<Theme>("light");
 
+  // Unique identity for the active local workspace
+  const [chatKey, setChatKey] = useState(0);
+
   // Apply theme to the HTML root, including portal components
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -43,12 +46,22 @@ export function ChatShell() {
     setTheme((previous) => (previous === "light" ? "dark" : "light"));
   }
 
+  // Start a fresh local conversation
+  function handleNewChat() {
+    setChatKey((previous) => previous + 1);
+    setMobileOpen(false);
+  }
+
   return (
     <TooltipProvider>
       {/* Main application layout */}
       <div className="flex h-dvh overflow-hidden bg-background font-sans text-foreground">
         {/* Desktop collapsible sidebar */}
-        <ChatSidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
+        <ChatSidebar
+          collapsed={sidebarCollapsed}
+          onToggle={toggleSidebar}
+          onNewChat={handleNewChat}
+        />
 
         {/* Main application area */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -59,6 +72,7 @@ export function ChatShell() {
               <MobileChatSidebar
                 open={mobileOpen}
                 onOpenChange={setMobileOpen}
+                onNewChat={handleNewChat}
               />
 
               {/* Workspace title */}
@@ -96,7 +110,7 @@ export function ChatShell() {
 
           {/* Chat workspace */}
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <ChatWorkspace />
+            <ChatWorkspace key={chatKey} />
           </main>
 
           {/* Application footer */}
