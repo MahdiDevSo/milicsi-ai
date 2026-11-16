@@ -1,69 +1,137 @@
+/* =========================================
+   GARAAD AI GLOBAL STYLES
+   Next.js + Tailwind CSS v4 + shadcn/ui
+   Theme source: src/styles/tokens.css
+========================================= */
+
+/* 1. Framework and component styles */
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* 2. Official Garaad AI design tokens */
 @import "../styles/tokens.css";
 
-/* Connect tokens to Tailwind utilities */
+/* 3. Dark mode utilities */
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* =========================================
+   4. TAILWIND THEME MAPPING
+   Convert CSS tokens into utility classes.
+========================================= */
+
 @theme inline {
-  /* Official brand colors */
+  /* Official Brand */
   --color-brand-navy: var(--brand-navy);
   --color-brand-green: var(--brand-green);
   --color-brand-white: var(--brand-white);
-
-  /* Actions */
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
-
-  /* Accent */
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-brand-highlight-foreground: var(--brand-highlight-foreground);
 
   /* Backgrounds */
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
 
-  /* Typography */
-  --color-foreground: var(--foreground);
+  /* Primary Actions */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  /* Secondary Actions */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+
+  /* Cards */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* Popovers */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Muted Content */
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
-  /* Borders */
+  /* Borders and Focus */
+  --color-border: var(--border);
   --color-line: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  /* Fonts */
-  --font-sans: var(--font-geist-sans);
+  /* Destructive Actions */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
 
-  /* Spacing */
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Layout */
   --spacing-app: var(--space-app);
 
-  /* Radius */
+  /* Border Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
   --radius-card: var(--corner-card);
   --radius-control: var(--corner-control);
 
-  /* Shadows */
+  /* Font */
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-heading: var(--font-geist-sans), Arial, sans-serif;
+
+  /* Shadow */
   --shadow-panel: var(--panel-shadow);
 }
 
-/* Global base styles */
+/* =========================================
+   5. GLOBAL BASE STYLES
+========================================= */
+
 @layer base {
   * {
-    box-sizing: border-box;
+    @apply border-border;
   }
 
   html {
+    min-height: 100%;
     background: var(--background);
     color: var(--foreground);
   }
 
   body {
-    margin: 0;
     min-height: 100vh;
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-geist-sans), Arial, sans-serif;
+    margin: 0;
+    @apply bg-background text-foreground font-sans;
   }
 
-  button {
+  button:not(:disabled) {
     cursor: pointer;
   }
 
@@ -72,7 +140,7 @@
   }
 
   ::selection {
-    background: #d9f5ce;
-    color: #1e2e3e;
+    background: var(--brand-green);
+    color: var(--brand-navy);
   }
 }
