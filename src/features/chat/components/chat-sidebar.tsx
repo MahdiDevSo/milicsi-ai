@@ -13,9 +13,14 @@ import { SidebarNavigation } from "./sidebar-navigation";
 interface ChatSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
+  onNewChat: () => void;
 }
 
-export function ChatSidebar({ collapsed, onToggle }: ChatSidebarProps) {
+export function ChatSidebar({
+  collapsed,
+  onToggle,
+  onNewChat,
+}: ChatSidebarProps) {
   return (
     <aside
       id="desktop-chat-sidebar"
@@ -95,7 +100,7 @@ export function ChatSidebar({ collapsed, onToggle }: ChatSidebarProps) {
       )}
 
       {/* Shared navigation */}
-      <SidebarNavigation collapsed={collapsed} />
+      <SidebarNavigation collapsed={collapsed} onNewChat={onNewChat} />
 
       {/* Sidebar footer */}
       <div className="border-t border-line p-3">
@@ -119,4 +124,3 @@ export function ChatSidebar({ collapsed, onToggle }: ChatSidebarProps) {
     </aside>
   );
 }
-  
