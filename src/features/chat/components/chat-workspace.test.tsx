@@ -1,87 +1,82 @@
-import { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { useChat } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatWorkspace } from "./chat-workspace";
 
-// Test wrapper that simulates ChatShell's key reset
-function TestChatApp() {
-  const [chatKey, setChatKey] = useState(0);
+// Mock AI requests. Tests never call OpenRouter.
+vi.mock("@ai-sdk/react", () => ({
+  useChat: vi.fn(),
+}));
 
-  return (
-    <div>
-      <button type="button" onClick={() => setChatKey((key) => key + 1)}>
-        New chat
-      </button>
+const mockUseChat = vi.mocked(useChat);
 
-      <ChatWorkspace key={chatKey} />
-    </div>
-  );
+// Set the simulated AI chat state.
+function mockChat(
+  messages: UIMessage[] = [],
+  status: "ready" | "submitted" | "streaming" | "error" = "ready",
+) {
+  mockUseChat.mockReturnValue({
+    messages,
+    status,
+    error: undefined,
+    sendMessage: vi.fn(),
+    stop: vi.fn(),
+    regenerate: vi.fn(),
+  } as unknown as ReturnType<typeof useChat>);
 }
 
 describe("ChatWorkspace", () => {
-  it("displays the welcome screen initially", () => {
-    render(<TestChatApp />);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockChat();
+  });
+
+  it("shows the welcome screen when empty", () => {
+    render(<ChatWorkspace />);
 
     expect(screen.getByText("What can I help you with?")).toBeInTheDocument();
   });
 
-  it("adds a local user message", () => {
-    render(<TestChatApp />);
+  it("renders a streamed AI text message", () => {
+    mockChat([
+      {
+        id: "assistant-1",
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: "Hello from Garaad AI",
+          },
+        ],
+      },
+    ]);
 
-    fireEvent.change(
-      screen.getByRole("textbox", {
-        name: "Chat message",
-      }),
-      { target: { value: "Hello Garaad AI" } },
-    );
+    render(<ChatWorkspace />);
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Send message",
-      }),
-    );
-
-    expect(screen.getByText("Hello Garaad AI")).toBeInTheDocument();
+    expect(screen.getByText("Hello from Garaad AI")).toBeInTheDocument();
   });
 
-  it("resets messages when New Chat is clicked", () => {
-    render(<TestChatApp />);
-
-    const input = screen.getByRole("textbox", {
-      name: "Chat message",
-    });
-
-    fireEvent.change(input, {
-      target: { value: "My old message" },
-    });
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Send message",
-      }),
+  it("shows loading while waiting for AI", () => {
+    mockChat(
+      [
+        {
+          id: "user-1",
+          role: "user",
+          parts: [{ type: "text", text: "Hello" }],
+        },
+      ],
+      "submitted",
     );
 
-    expect(screen.getByText("My old message")).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "New chat",
-      }),
-    );
-
-    expect(screen.queryByText("My old message")).not.toBeInTheDocument();
-
-    expect(screen.getByText("What can I help you with?")).toBeInTheDocument();
-  });
-
-  it("prevents submitting an empty message", () => {
-    render(<TestChatApp />);
+    render(<ChatWorkspace />);
 
     expect(
-      screen.getByRole("button", {
-        name: "Send message",
+      screen.getByRole("status", {
+        name: "AI is responding",
       }),
-    ).toBeDisabled();
+    ).toBeInTheDocument();
   });
 });
