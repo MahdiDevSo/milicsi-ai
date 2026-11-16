@@ -7,6 +7,9 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+// Auth feature component
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
+
 // Chat feature components
 import { ChatSidebar } from "./chat-sidebar";
 import { MobileChatSidebar } from "./mobile-chat-sidebar";
@@ -87,25 +90,31 @@ export function ChatShell() {
               </div>
             </div>
 
-            {/* Theme switcher */}
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={
-                theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-              }
-              aria-pressed={theme === "dark"}
-              onClick={toggleTheme}
-            >
-              {theme === "light" ? (
-                <Moon size={19} aria-hidden="true" />
-              ) : (
-                <Sun size={19} aria-hidden="true" />
-              )}
-            </Button>
+            {/* Header actions */}
+            <div className="flex shrink-0 items-center gap-2">
+              {/* Sign out */}
+              <SignOutButton />
+
+              {/* Theme switcher */}
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={
+                  theme === "light"
+                    ? "Switch to dark mode"
+                    : "Switch to light mode"
+                }
+                aria-pressed={theme === "dark"}
+                onClick={toggleTheme}
+              >
+                {theme === "light" ? (
+                  <Moon size={19} aria-hidden="true" />
+                ) : (
+                  <Sun size={19} aria-hidden="true" />
+                )}
+              </Button>
+            </div>
           </header>
 
           {/* Chat workspace */}
