@@ -1,0 +1,95 @@
+/* =========================================
+   GARAAD AI DESIGN SYSTEM
+   Official Brand: Navy + Lime Green + White
+========================================= */
+
+:root {
+  /* Official Brand */
+  --brand-navy: #1e2e3e;
+  --brand-green: #7bd456;
+  --brand-white: #ffffff;
+
+  /* Backgrounds */
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+
+  /* Text */
+  --foreground: #1e2e3e;
+  --muted-foreground: #64748b;
+
+  /* Borders */
+  --border: #e2e8f0;
+  --input: var(--border);
+
+  /* Primary Actions */
+  --primary: var(--brand-navy);
+  --primary-hover: #334155;
+  --primary-foreground: var(--brand-white);
+
+  /* Accent */
+  --accent: var(--brand-green);
+  --accent-hover: #6bc445;
+  --accent-foreground: var(--brand-navy);
+
+  /* Secondary Actions */
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--foreground);
+
+  /* Accessibility */
+  --ring: var(--brand-navy);
+
+  /* Layout */
+  --space-app: 1.5rem;
+
+  /* Border Radius */
+  --radius: 0.75rem;
+  --corner-card: 1rem;
+  --corner-control: var(--radius);
+
+  /* Shadows */
+  --panel-shadow: 0 8px 30px rgb(30 46 62 / 0.06);
+
+  color-scheme: light;
+}
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+[data-theme="dark"] {
+  /* Backgrounds */
+  --background: #101a26;
+  --surface: #1e2e3e;
+  --surface-muted: #293c4e;
+
+  /* Text */
+  --foreground: #f8fafc;
+  --muted-foreground: #aebdca;
+
+  /* Borders */
+  --border: #3b4d5e;
+  --input: var(--border);
+
+  /* Primary Actions */
+  --primary: var(--brand-green);
+  --primary-hover: #95df75;
+  --primary-foreground: var(--brand-navy);
+
+  /* Accent */
+  --accent: var(--brand-green);
+  --accent-hover: #95df75;
+  --accent-foreground: var(--brand-navy);
+
+  /* Secondary Actions */
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--foreground);
+
+  /* Accessibility */
+  --ring: var(--brand-green);
+
+  /* Shadows */
+  --panel-shadow: 0 8px 30px rgb(0 0 0 / 0.2);
+
+  color-scheme: dark;
+}
