@@ -1,0 +1,75 @@
+/* =========================================
+   GARAAD AI DESIGN SYSTEM
+   Official Brand: Navy + Lime Green + White
+========================================= */
+
+:root {
+  /* Official brand colors */
+  --brand-navy: #1e2e3e;
+  --brand-green: #7bd456;
+  --brand-white: #ffffff;
+
+  /* Primary actions */
+  --primary: #1e2e3e;
+  --primary-hover: #334155;
+  --primary-foreground: #ffffff;
+
+  /* Accent */
+  --accent: #7bd456;
+  --accent-hover: #6bc445;
+  --accent-foreground: #1e2e3e;
+
+  /* Light theme */
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+
+  /* Text */
+  --foreground: #1e2e3e;
+  --muted-foreground: #64748b;
+
+  /* Borders */
+  --border: #e2e8f0;
+
+  /* Layout */
+  --space-app: 1.5rem;
+
+  /* Border radius */
+  --corner-card: 1rem;
+  --corner-control: 0.75rem;
+
+  /* Shadows */
+  --panel-shadow: 0 8px 30px rgb(30 46 62 / 0.06);
+
+  color-scheme: light;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+  /* Primary actions */
+  --primary: #7bd456;
+  --primary-hover: #95df75;
+  --primary-foreground: #1e2e3e;
+
+  /* Accent */
+  --accent: #7bd456;
+  --accent-hover: #95df75;
+  --accent-foreground: #1e2e3e;
+
+  /* Backgrounds */
+  --background: #101a26;
+  --surface: #1e2e3e;
+  --surface-muted: #293c4e;
+
+  /* Text */
+  --foreground: #f8fafc;
+  --muted-foreground: #aebdca;
+
+  /* Borders */
+  --border: #3b4d5e;
+
+  /* Shadows */
+  --panel-shadow: 0 8px 30px rgb(0 0 0 / 0.2);
+
+  color-scheme: dark;
+}
