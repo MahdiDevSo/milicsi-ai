@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MessageSquare, Plus, Sparkles } from "lucide-react";
 
 import {
@@ -6,14 +7,24 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+// Define the sidebar navigation props
 interface SidebarNavigationProps {
   collapsed?: boolean;
   onNewChat: () => void;
+  onNavigate?: () => void;
+  conversations: {
+    id: string;
+    title: string;
+  }[];
+  activeChatId?: string;
 }
 
 export function SidebarNavigation({
   collapsed = false,
   onNewChat,
+  onNavigate,
+  conversations,
+  activeChatId,
 }: SidebarNavigationProps) {
   // Shared styles for the New Chat button
   const newChatClasses = `
@@ -53,7 +64,7 @@ export function SidebarNavigation({
         )}
       </div>
 
-      {/* Conversation history placeholder */}
+      {/* Conversation history */}
       <nav
         aria-label="Conversation history"
         className="min-h-0 flex-1 overflow-y-auto px-3 py-7"
@@ -64,19 +75,48 @@ export function SidebarNavigation({
           </h2>
         )}
 
-        <div
-          className={`mt-4 flex text-muted-foreground ${
-            collapsed ? "justify-center" : "items-start gap-3 px-2"
-          }`}
-        >
-          <MessageSquare size={19} className="shrink-0" aria-hidden="true" />
-
-          {!collapsed && (
-            <p className="text-xs leading-5">
-              Your conversations will appear here.
+        {conversations.length === 0 ? (
+          // Show an empty state when no conversations exist
+          !collapsed && (
+            <p className="mt-4 px-2 text-xs text-muted-foreground">
+              No conversations yet.
             </p>
-          )}
-        </div>
+          )
+        ) : (
+          // Render conversation history
+          <ul className="mt-3 space-y-1">
+            {conversations.map((chat) => (
+              <li key={chat.id}>
+                <Link
+                  href={`/chat/${chat.id}`}
+                  onClick={onNavigate}
+                  aria-label={collapsed ? chat.title : undefined}
+                  aria-current={activeChatId === chat.id ? "page" : undefined}
+                  title={collapsed ? chat.title : undefined}
+                  className={`
+                    flex min-h-10 items-center gap-3
+                    rounded-lg px-3 text-sm
+                    transition-colors hover:bg-surface-muted
+                    ${
+                      activeChatId === chat.id
+                        ? "bg-surface-muted font-medium text-foreground"
+                        : "text-muted-foreground"
+                    }
+                    ${collapsed ? "justify-center" : ""}
+                  `}
+                >
+                  <MessageSquare
+                    size={17}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
+
+                  {!collapsed && <span className="truncate">{chat.title}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </nav>
 
       {/* Workspace indicator */}

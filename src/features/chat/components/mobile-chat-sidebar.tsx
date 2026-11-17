@@ -16,16 +16,24 @@ import {
 
 import { SidebarNavigation } from "./sidebar-navigation";
 
+// Define the mobile sidebar props
 interface MobileChatSidebarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNewChat: () => void;
+  conversations: {
+    id: string;
+    title: string;
+  }[];
+  activeChatId: string;
 }
 
 export function MobileChatSidebar({
   open,
   onOpenChange,
   onNewChat,
+  conversations,
+  activeChatId,
 }: MobileChatSidebarProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -72,12 +80,12 @@ export function MobileChatSidebar({
           </SheetDescription>
         </SheetHeader>
 
-        {/* Shared navigation with New Chat action */}
+        {/* Shared navigation with saved conversations */}
         <SidebarNavigation
-          onNewChat={() => {
-            onNewChat();
-            onOpenChange(false);
-          }}
+          conversations={conversations}
+          activeChatId={activeChatId}
+          onNewChat={onNewChat}
+          onNavigate={() => onOpenChange(false)}
         />
 
         {/* Mobile footer */}

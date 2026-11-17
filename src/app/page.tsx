@@ -2,7 +2,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
-import { ChatShell } from "@/features/chat/components/chat-shell";
+
+import {
+  createConversation,
+  listConversations,
+} from "@/features/conversations/server/repository";
 
 export default async function HomePage() {
   // Validate the user's session on the server
@@ -10,11 +14,22 @@ export default async function HomePage() {
     headers: await headers(),
   });
 
-  // Redirect unauthenticated visitors to sign-in
+  // Protect the chat from unauthenticated users
   if (!session) {
     redirect("/sign-in");
   }
 
-  // Allow authenticated users to access the chat
-  return <ChatShell />;
+  // Load the authenticated user's conversation history
+  const history = await listConversations(session.user.id);
+
+  // Open the latest conversation if one exists
+  if (history.length > 0) {
+    redirect(`/chat/${history[0].id}`);
+  }
+
+  // Create the first conversation for a new user
+  const id = await createConversation(session.user.id);
+
+  // Open the newly created conversation
+  redirect(`/chat/${id}`);
 }
