@@ -1,20 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { BrainCircuit, Check, Copy, UserRound } from "lucide-react";
+import { BrainCircuit, Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { MarkdownRenderer } from "./markdown-renderer";
+
 import type { ChatMessageData } from "../types/chat.types";
 
 interface ChatMessageProps {
   message: ChatMessageData;
+  isStreaming?: boolean;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({
+  message,
+  isStreaming = false,
+}: ChatMessageProps) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
 
-  // Copy message content to the clipboard
+  // Copy the complete message.
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(message.content);
@@ -27,56 +33,57 @@ export function ChatMessage({ message }: ChatMessageProps) {
   return (
     <article
       aria-label={isUser ? "Your message" : "AI response"}
-      className={`flex w-full gap-3 ${
+      className={`flex w-full min-w-0 gap-3 ${
         isUser ? "justify-end" : "justify-start"
       }`}
     >
       {/* Assistant avatar */}
       {!isUser && (
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-navy text-brand-green">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-navy text-brand-green">
           <BrainCircuit size={18} aria-hidden="true" />
         </div>
       )}
 
-      <div className="flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%]">
-        {/* Message bubble */}
-        <div
-          className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-7 ${
-            isUser
-              ? "bg-surface-muted text-foreground"
-              : "border border-line bg-surface text-foreground"
-          }`}
-        >
-          {message.content}
-        </div>
+      {/* Message content */}
+      <div
+        className={`flex min-w-0 flex-col gap-2 ${
+          isUser ? "max-w-[85%]" : "flex-1"
+        }`}
+      >
+        {isUser ? (
+          // Render user messages as plain text.
+          <div className="whitespace-pre-wrap break-words rounded-2xl bg-surface-muted px-4 py-3 text-sm leading-7">
+            {message.content}
+          </div>
+        ) : (
+          // Render AI responses as rich Markdown.
+          <MarkdownRenderer
+            content={message.content}
+            isStreaming={isStreaming}
+          />
+        )}
 
-        {/* Copy message action */}
-        <div className={isUser ? "self-end" : "self-start"}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleCopy}
-            aria-label={copied ? "Message copied" : "Copy message"}
-            className="gap-2 text-muted-foreground"
-          >
-            {copied ? (
-              <Check size={15} aria-hidden="true" />
-            ) : (
-              <Copy size={15} aria-hidden="true" />
-            )}
-
-            <span className="text-xs">{copied ? "Copied" : "Copy"}</span>
-          </Button>
-        </div>
+        {/* Message actions */}
+        {!isStreaming && (
+          <div className={isUser ? "self-end" : "self-start"}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleCopy}
+              aria-label={copied ? "Message copied" : "Copy message"}
+              title={copied ? "Copied" : "Copy message"}
+              className="size-8 text-muted-foreground"
+            >
+              {copied ? (
+                <Check size={16} aria-hidden="true" />
+              ) : (
+                <Copy size={16} aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+        )}
       </div>
-
-      {/* User avatar */}
-      {isUser && (
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface">
-          <UserRound size={18} aria-hidden="true" />
-        </div>
-      )}
     </article>
   );
 }
