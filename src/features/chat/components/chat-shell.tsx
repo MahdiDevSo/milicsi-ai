@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { UIMessage } from "ai";
 import { Moon, Sun } from "lucide-react";
@@ -19,20 +20,22 @@ import { ChatWorkspace } from "./chat-workspace";
 
 type Theme = "light" | "dark";
 
-// Define the data required by the chat shell
+// Define the data required by the shared application shell
 interface ChatShellProps {
-  chatId: string;
-  initialMessages: UIMessage[];
+  chatId?: string;
+  initialMessages?: UIMessage[];
   conversations: {
     id: string;
     title: string;
   }[];
+  children?: ReactNode;
 }
 
 export function ChatShell({
   chatId,
   initialMessages,
   conversations,
+  children,
 }: ChatShellProps) {
   const router = useRouter();
 
@@ -93,8 +96,8 @@ export function ChatShell({
 
   return (
     <TooltipProvider>
-      {/* Main application layout */}
-      <div className="flex h-dvh overflow-hidden bg-background font-sans text-foreground">
+      {/* Main application layout without document scrolling */}
+      <div className="app-shell flex h-dvh w-full overflow-hidden bg-background font-sans text-foreground">
         {/* Desktop collapsible sidebar */}
         <ChatSidebar
           collapsed={sidebarCollapsed}
@@ -106,7 +109,7 @@ export function ChatShell({
 
         {/* Main application area */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {/* Application header */}
+          {/* Fixed application header */}
           <header className="flex h-18 shrink-0 items-center justify-between border-b border-line bg-background px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               {/* Mobile navigation using shadcn Sheet */}
@@ -157,16 +160,19 @@ export function ChatShell({
             </div>
           </header>
 
-          {/* Conversation-based chat workspace */}
-          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <ChatWorkspace
-              key={chatId}
-              chatId={chatId}
-              initialMessages={initialMessages}
-            />
+          {/* Workspace manages its own scrolling */}
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            {children ??
+              (chatId ? (
+                <ChatWorkspace
+                  key={chatId}
+                  chatId={chatId}
+                  initialMessages={initialMessages ?? []}
+                />
+              ) : null)}
           </main>
 
-          {/* Application footer */}
+          {/* Fixed application footer */}
           <footer className="shrink-0 px-4 pb-3 text-center">
             <p className="text-xs text-muted-foreground">
               Garaad AI can make mistakes. Verify important information.

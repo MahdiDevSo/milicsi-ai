@@ -12,7 +12,11 @@ export default defineConfig({
   dialect: "postgresql",
 
   // Authentication and chat database schemas
-  schema: ["./src/db/auth-schema.ts", "./src/db/chat-schema.ts"],
+  schema: [
+    "./src/db/auth-schema.ts",
+    "./src/db/chat-schema.ts",
+    "./src/db/image-schema.ts",
+  ],
 
   // Version-controlled SQL migrations
   out: "./drizzle",

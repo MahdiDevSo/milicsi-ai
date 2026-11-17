@@ -20,7 +20,7 @@ interface ChatSidebarProps {
     id: string;
     title: string;
   }[];
-  activeChatId: string;
+  activeChatId?: string;
 }
 
 export function ChatSidebar({
