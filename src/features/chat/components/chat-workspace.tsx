@@ -1,61 +1,68 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
+import type { UIMessage } from "ai";
 import { RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+
 import { ChatComposer } from "./chat-composer";
 import { ChatMessageList } from "./chat-message-list";
 import { ChatWelcome } from "./chat-welcome";
 
 import type { ChatMessageData } from "../types/chat.types";
 
-// Create the HTTP transport once.
-const chatTransport = new DefaultChatTransport({
-  api: "/api/chat",
+// Define the data required by each conversation.
+interface ChatWorkspaceProps {
+  chatId: string;
+  initialMessages: UIMessage[];
+}
 
-  // Include same-origin Better Auth session cookies.
-  credentials: "same-origin",
+export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
+  // Manage navigation and server data refresh.
+  const router = useRouter();
 
-  // Send only the text parts accepted by our Step 3.1 API.
-  prepareSendMessagesRequest: ({ messages }) => ({
-    body: {
-      messages: messages
-        .filter(
-          (message) => message.role === "user" || message.role === "assistant",
-        )
-        .slice(-20)
-        .map((message) => ({
-          id: message.id,
-          role: message.role,
-          parts: message.parts
-            .filter((part) => part.type === "text")
-            .map((part) => ({
-              type: "text" as const,
-              text: part.text,
-            })),
-        }))
-        .filter((message) => message.parts.length > 0),
-    },
-  }),
-});
-
-export function ChatWorkspace() {
   // Reference to the scrollable chat area.
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // AI SDK manages requests, messages, and streaming.
+  // Create a transport for the current conversation.
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        credentials: "same-origin",
+
+        // Send the conversation ID and latest message.
+        prepareSendMessagesRequest: ({ messages }) => ({
+          body: {
+            id: chatId,
+            message: messages[messages.length - 1],
+          },
+        }),
+      }),
+    [chatId],
+  );
+
+  // Manage conversation messages and AI streaming.
   const { messages, sendMessage, status, error, stop, regenerate } = useChat({
-    transport: chatTransport,
+    id: chatId,
+    messages: initialMessages,
+    transport,
+
+    // Refresh conversation history after the AI response.
+    onFinish: () => {
+      router.refresh();
+    },
   });
 
   const hasMessages = messages.length > 0;
 
   const isBusy = status === "submitted" || status === "streaming";
 
-  // Convert AI SDK text parts to our existing UI format.
+  // Convert AI SDK messages to our existing UI format.
   const displayMessages: ChatMessageData[] = messages
     .filter(
       (message) => message.role === "user" || message.role === "assistant",
@@ -116,7 +123,7 @@ export function ChatWorkspace() {
               isResponding={status === "submitted"}
             />
 
-            {/* AI request status */}
+            {/* AI streaming status */}
             {status === "streaming" && (
               <p
                 role="status"
@@ -149,7 +156,7 @@ export function ChatWorkspace() {
               </div>
             )}
 
-            {/* Regenerate latest answer after completion */}
+            {/* Regenerate the latest answer */}
             {!error && status === "ready" && (
               <div className="mx-auto w-full max-w-3xl px-4 pb-5 sm:px-6">
                 <Button

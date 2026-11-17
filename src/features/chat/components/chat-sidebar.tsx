@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrainCircuit, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+
 import {
   Tooltip,
   TooltipContent,
@@ -10,16 +11,24 @@ import {
 
 import { SidebarNavigation } from "./sidebar-navigation";
 
+// Define the desktop sidebar props
 interface ChatSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
   onNewChat: () => void;
+  conversations: {
+    id: string;
+    title: string;
+  }[];
+  activeChatId: string;
 }
 
 export function ChatSidebar({
   collapsed,
   onToggle,
   onNewChat,
+  conversations,
+  activeChatId,
 }: ChatSidebarProps) {
   return (
     <aside
@@ -99,8 +108,13 @@ export function ChatSidebar({
         </div>
       )}
 
-      {/* Shared navigation */}
-      <SidebarNavigation collapsed={collapsed} onNewChat={onNewChat} />
+      {/* Shared navigation with saved conversations */}
+      <SidebarNavigation
+        collapsed={collapsed}
+        conversations={conversations}
+        activeChatId={activeChatId}
+        onNewChat={onNewChat}
+      />
 
       {/* Sidebar footer */}
       <div className="border-t border-line p-3">
@@ -116,6 +130,7 @@ export function ChatSidebar({
           {!collapsed && (
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">Garaad AI</p>
+
               <p className="text-xs text-muted-foreground">Workspace preview</p>
             </div>
           )}

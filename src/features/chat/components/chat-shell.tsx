@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { UIMessage } from "ai";
 import { Moon, Sun } from "lucide-react";
 
 // Reusable shadcn/ui components
@@ -17,7 +19,23 @@ import { ChatWorkspace } from "./chat-workspace";
 
 type Theme = "light" | "dark";
 
-export function ChatShell() {
+// Define the data required by the chat shell
+interface ChatShellProps {
+  chatId: string;
+  initialMessages: UIMessage[];
+  conversations: {
+    id: string;
+    title: string;
+  }[];
+}
+
+export function ChatShell({
+  chatId,
+  initialMessages,
+  conversations,
+}: ChatShellProps) {
+  const router = useRouter();
+
   // Desktop sidebar state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -26,9 +44,6 @@ export function ChatShell() {
 
   // Application theme state
   const [theme, setTheme] = useState<Theme>("light");
-
-  // Unique identity for the active local workspace
-  const [chatKey, setChatKey] = useState(0);
 
   // Apply theme to the HTML root, including portal components
   useEffect(() => {
@@ -49,10 +64,31 @@ export function ChatShell() {
     setTheme((previous) => (previous === "light" ? "dark" : "light"));
   }
 
-  // Start a fresh local conversation
-  function handleNewChat() {
-    setChatKey((previous) => previous + 1);
-    setMobileOpen(false);
+  // Create a new conversation in the database
+  async function handleNewChat() {
+    try {
+      const response = await fetch("/api/conversations", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to create conversation");
+      }
+
+      const data: { id: string } = await response.json();
+
+      // Close the mobile sidebar
+      setMobileOpen(false);
+
+      // Open the newly created conversation
+      router.push(`/chat/${data.id}`);
+
+      // Refresh server-side conversation data
+      router.refresh();
+    } catch {
+      // TODO: Replace with a visible toast notification
+      console.error("Could not create a new chat.");
+    }
   }
 
   return (
@@ -63,6 +99,8 @@ export function ChatShell() {
         <ChatSidebar
           collapsed={sidebarCollapsed}
           onToggle={toggleSidebar}
+          conversations={conversations}
+          activeChatId={chatId}
           onNewChat={handleNewChat}
         />
 
@@ -75,6 +113,8 @@ export function ChatShell() {
               <MobileChatSidebar
                 open={mobileOpen}
                 onOpenChange={setMobileOpen}
+                conversations={conversations}
+                activeChatId={chatId}
                 onNewChat={handleNewChat}
               />
 
@@ -117,9 +157,13 @@ export function ChatShell() {
             </div>
           </header>
 
-          {/* Chat workspace */}
+          {/* Conversation-based chat workspace */}
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <ChatWorkspace key={chatKey} />
+            <ChatWorkspace
+              key={chatId}
+              chatId={chatId}
+              initialMessages={initialMessages}
+            />
           </main>
 
           {/* Application footer */}

@@ -1,137 +1,156 @@
+import { z } from "zod";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+
 import { auth } from "@/lib/auth";
 import { getChatModel } from "@/features/ai/server/model";
 
-import { convertToModelMessages, streamText } from "ai";
+import {
+  getConversation,
+  saveConversation,
+} from "@/features/conversations/server/repository";
 
-import { z } from "zod";
-
-// Use Node.js for Better Auth and AI provider access.
 export const runtime = "nodejs";
-
-// Maximum execution duration, subject to hosting limits.
 export const maxDuration = 60;
 
-// Validate text-only UI messages.
-const messageSchema = z.object({
-  id: z.string().min(1).max(100),
-  role: z.enum(["user", "assistant"]),
-  parts: z
-    .array(
-      z.object({
-        type: z.literal("text"),
-        text: z.string().max(4000),
-      }),
-    )
-    .min(1)
-    .max(5),
-});
-
+// Validate one incoming user message.
 const requestSchema = z.object({
-  messages: z.array(messageSchema).min(1).max(20),
+  id: z.string().uuid(),
+  message: z.object({
+    id: z.string().min(1).max(100),
+    role: z.literal("user"),
+    parts: z
+      .array(
+        z.object({
+          type: z.literal("text"),
+          text: z.string().min(1).max(4000),
+        }),
+      )
+      .min(1)
+      .max(5),
+  }),
 });
 
 export async function POST(request: Request) {
-  // 1. Verify authentication on every API request.
-  let session;
-
-  try {
-    session = await auth.api.getSession({
-      headers: request.headers,
-    });
-  } catch {
-    return Response.json(
-      { error: "Authentication service unavailable." },
-      { status: 503 },
-    );
-  }
+  // 1. Verify session.
+  const session = await auth.api.getSession({
+    headers: request.headers,
+  });
 
   if (!session) {
-    return Response.json({ error: "Unauthorized." }, { status: 401 });
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // 2. Accept only JSON requests.
-  const contentType = request.headers.get("content-type");
+  // 2. Verify request origin.
+  const origin = request.headers.get("origin");
+  const allowedURL = process.env.BETTER_AUTH_URL;
 
-  if (!contentType?.toLowerCase().startsWith("application/json")) {
+  if (!allowedURL || origin !== new URL(allowedURL).origin) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  // 3. Parse a bounded JSON request.
+  if (
+    !request.headers
+      .get("content-type")
+      ?.toLowerCase()
+      .startsWith("application/json")
+  ) {
     return Response.json(
-      { error: "Content-Type must be application/json." },
+      { error: "Unsupported content type" },
       { status: 415 },
     );
   }
 
-  // 3. Require requests from the configured application origin.
-  const origin = request.headers.get("origin");
-  const allowedOrigin = process.env.BETTER_AUTH_URL;
-
-  if (!allowedOrigin || origin !== new URL(allowedOrigin).origin) {
-    return Response.json(
-      { error: "Request origin not allowed." },
-      { status: 403 },
-    );
-  }
-
-  // 4. Read a bounded JSON body.
   let body: unknown;
 
   try {
-    const rawBody = await request.text();
+    const raw = await request.text();
 
-    if (rawBody.length > 100_000) {
-      return Response.json(
-        { error: "Request body is too large." },
-        { status: 413 },
-      );
+    if (raw.length > 20000) {
+      return Response.json({ error: "Request too large" }, { status: 413 });
     }
 
-    body = JSON.parse(rawBody);
+    body = JSON.parse(raw);
   } catch {
-    return Response.json({ error: "Invalid JSON request." }, { status: 400 });
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  // 5. Validate messages with Zod.
   const parsed = requestSchema.safeParse(body);
 
   if (!parsed.success) {
-    return Response.json({ error: "Invalid chat messages." }, { status: 400 });
+    return Response.json({ error: "Invalid chat request" }, { status: 400 });
   }
 
-  const messages = parsed.data.messages;
+  const { id, message } = parsed.data;
 
-  // The newest message must be from the user.
-  const lastMessage = messages[messages.length - 1];
+  // 4. Check conversation ownership.
+  const conversation = await getConversation(id, session.user.id);
 
-  if (lastMessage.role !== "user") {
+  if (!conversation) {
+    return Response.json({ error: "Conversation not found" }, { status: 404 });
+  }
+
+  // Avoid accepting an identical submitted message again.
+  if (conversation.messages.some((existing) => existing.id === message.id)) {
     return Response.json(
-      { error: "The last message must be from the user." },
-      { status: 400 },
+      { error: "Message already submitted" },
+      { status: 409 },
     );
   }
 
-  // 6. Start AI generation.
+  // 5. Append new user message to trusted history.
+  const messages: UIMessage[] = [...conversation.messages, message];
+
+  // Set title from first user message only.
+  const firstText = message.parts
+    .map((part) => part.text)
+    .join(" ")
+    .trim();
+
+  const title =
+    conversation.title === "New chat" ? firstText.slice(0, 70) : undefined;
+
+  // Save the user message before AI generation.
+  await saveConversation(id, session.user.id, messages, title);
+
+  // Limit the context sent to the model.
+  const modelContext = messages.slice(-20);
+
   try {
     const result = streamText({
       model: getChatModel(),
 
-      system:
-        "You are Garaad AI, a professional, knowledgeable, and reliable AI assistant. Provide accurate, clear, concise, and well-structured responses tailored to the user's needs. " +
-        "Respond in Somali or English based on the user's language. Use practical examples when helpful, maintain a natural and respectful tone, and be transparent about uncertainty.",
+      system: `
+          You are Garaad AI, a helpful, knowledgeable, and reliable AI assistant.
 
-      messages: await convertToModelMessages(messages),
+          - Provide accurate, clear, concise, and well-structured responses.
+          - Respond in Somali or English based on the user's language.
+          - Adapt explanations to the user's knowledge and needs.
+          - Use practical examples when helpful.
+          - Maintain a natural, professional, and respectful tone.
+          - Be transparent about uncertainty and never fabricate information.
+          - Use Markdown formatting when it improves readability.
+          `,
+
+      messages: await convertToModelMessages(modelContext),
 
       maxOutputTokens: 600,
-
-      // Stop generation when the client disconnects.
       abortSignal: request.signal,
     });
 
-    // 7. Return a UI-compatible streaming response.
+    // Persist the assistant response when streaming ends.
     return result.toUIMessageStreamResponse({
-      onError: () => {
-        // Never expose API keys or internal provider errors.
-        return "Unable to generate a response. Please try again.";
+      originalMessages: messages,
+
+      onFinish: async ({ messages: finished, isAborted }) => {
+        if (isAborted) return;
+
+        await saveConversation(id, session.user.id, finished);
       },
+
+      onError: () => "Unable to generate a response. Please try again.",
     });
   } catch {
-    return Response.json({ error: "AI service unavailable." }, { status: 503 });
+    return Response.json({ error: "AI service unavailable" }, { status: 503 });
   }
 }
