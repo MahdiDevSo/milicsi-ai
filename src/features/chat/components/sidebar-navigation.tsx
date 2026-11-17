@@ -7,6 +7,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { ConversationActions } from "./conversation-actions";
+
 // Define the sidebar navigation props
 interface SidebarNavigationProps {
   collapsed?: boolean;
@@ -85,36 +87,55 @@ export function SidebarNavigation({
         ) : (
           // Render conversation history
           <ul className="mt-3 space-y-1">
-            {conversations.map((chat) => (
-              <li key={chat.id}>
-                <Link
-                  href={`/chat/${chat.id}`}
-                  onClick={onNavigate}
-                  aria-label={collapsed ? chat.title : undefined}
-                  aria-current={activeChatId === chat.id ? "page" : undefined}
-                  title={collapsed ? chat.title : undefined}
+            {conversations.map((chat) => {
+              const isActive = activeChatId === chat.id;
+
+              return (
+                <li
+                  key={chat.id}
                   className={`
-                    flex min-h-10 items-center gap-3
-                    rounded-lg px-3 text-sm
+                    group flex min-w-0 items-center rounded-lg
                     transition-colors hover:bg-surface-muted
-                    ${
-                      activeChatId === chat.id
-                        ? "bg-surface-muted font-medium text-foreground"
-                        : "text-muted-foreground"
-                    }
-                    ${collapsed ? "justify-center" : ""}
+                    ${isActive ? "bg-surface-muted" : ""}
                   `}
                 >
-                  <MessageSquare
-                    size={17}
-                    className="shrink-0"
-                    aria-hidden="true"
-                  />
+                  {/* Open conversation */}
+                  <Link
+                    href={`/chat/${chat.id}`}
+                    onClick={onNavigate}
+                    aria-label={chat.title}
+                    aria-current={isActive ? "page" : undefined}
+                    title={collapsed ? chat.title : undefined}
+                    className={`
+                      flex min-h-10 min-w-0 flex-1 items-center
+                      gap-3 rounded-lg px-3 text-sm text-foreground
+                      ${collapsed ? "justify-center" : ""}
+                    `}
+                  >
+                    <MessageSquare
+                      size={17}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
 
-                  {!collapsed && <span className="truncate">{chat.title}</span>}
-                </Link>
-              </li>
-            ))}
+                    {!collapsed && (
+                      <span className="truncate">{chat.title}</span>
+                    )}
+                  </Link>
+
+                  {/* Rename and delete actions */}
+                  {!collapsed && (
+                    <div className="mr-1 shrink-0">
+                      <ConversationActions
+                        id={chat.id}
+                        title={chat.title}
+                        isActive={isActive}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </nav>
