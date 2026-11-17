@@ -129,9 +129,18 @@
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
+
     @apply bg-background text-foreground font-sans;
+  }
+
+  /* Prevent document scrolling inside the app shell only. */
+  html:has(.app-shell),
+  body:has(.app-shell) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   button:not(:disabled) {
@@ -146,4 +155,53 @@
     background: var(--brand-green);
     color: var(--brand-navy);
   }
+}
+
+/* =========================================
+   6. SCROLLBAR UTILITIES
+========================================= */
+
+/* Main workspace scrollbar */
+@utility workspace-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
+
+/* Hide scrollbar without disabling scrolling. */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Hide desktop and mobile conversation history scrollbars. */
+[aria-label="Conversation history"] {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+[aria-label="Conversation history"]::-webkit-scrollbar {
+  display: none;
 }

@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import { MessageSquare, Plus, Sparkles } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ImagePlus, MessageSquare, Plus, Sparkles } from "lucide-react";
 
 import {
   Tooltip,
@@ -28,6 +31,10 @@ export function SidebarNavigation({
   conversations,
   activeChatId,
 }: SidebarNavigationProps) {
+  // Detect the current application route
+  const pathname = usePathname();
+  const isImagesActive = pathname === "/images";
+
   // Shared styles for the New Chat button
   const newChatClasses = `
     flex min-h-11 w-full items-center rounded-lg
@@ -64,6 +71,31 @@ export function SidebarNavigation({
         ) : (
           newChatButton
         )}
+      </div>
+
+      {/* Image generation navigation */}
+      <div className="px-3 pt-2">
+        <Link
+          href="/images"
+          onClick={onNavigate}
+          aria-label="Create images"
+          aria-current={isImagesActive ? "page" : undefined}
+          title={collapsed ? "Create images" : undefined}
+          className={`
+            flex min-h-10 items-center gap-3 rounded-lg
+            px-3 text-sm transition-colors hover:bg-surface-muted
+            ${collapsed ? "justify-center" : ""}
+            ${
+              isImagesActive
+                ? "bg-surface-muted font-medium text-foreground"
+                : "text-muted-foreground"
+            }
+          `}
+        >
+          <ImagePlus size={19} aria-hidden="true" />
+
+          {!collapsed && <span>Create images</span>}
+        </Link>
       </div>
 
       {/* Conversation history */}

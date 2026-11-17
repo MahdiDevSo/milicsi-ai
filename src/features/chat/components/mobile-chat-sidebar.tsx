@@ -25,7 +25,7 @@ interface MobileChatSidebarProps {
     id: string;
     title: string;
   }[];
-  activeChatId: string;
+  activeChatId?: string;
 }
 
 export function MobileChatSidebar({
