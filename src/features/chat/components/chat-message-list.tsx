@@ -6,41 +6,41 @@ import type { ChatMessageData } from "../types/chat.types";
 interface ChatMessageListProps {
   messages: ChatMessageData[];
   isResponding?: boolean;
+  isStreaming?: boolean;
 }
 
 export function ChatMessageList({
   messages,
   isResponding = false,
+  isStreaming = false,
 }: ChatMessageListProps) {
   return (
-    <div
-      aria-label="Chat messages"
-      role="log"
-      aria-live="polite"
-      aria-relevant="additions"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6"
-    >
-      {/* Render messages in their original order */}
-      {messages.map((message) => (
-        <ChatMessage key={message.id} message={message} />
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 py-6 sm:px-6">
+      {/* Render conversation messages */}
+      {messages.map((message, index) => (
+        <ChatMessage
+          key={message.id}
+          message={message}
+          isStreaming={
+            isStreaming &&
+            message.role === "assistant" &&
+            index === messages.length - 1
+          }
+        />
       ))}
 
-      {/* Reserved for future AI streaming state */}
+      {/* Initial AI loading indicator */}
       {isResponding && (
         <div
           role="status"
           aria-label="AI is responding"
-          className="flex items-center gap-3"
+          className="flex items-center gap-3 text-sm text-muted-foreground"
         >
-          <div className="flex size-9 items-center justify-center rounded-full bg-brand-navy text-brand-green">
+          <div className="flex size-8 items-center justify-center rounded-full bg-brand-navy text-brand-green">
             <BrainCircuit size={18} aria-hidden="true" />
           </div>
 
-          <div className="flex items-center gap-1 rounded-2xl border border-line bg-surface px-4 py-3">
-            <span className="size-2 animate-pulse rounded-full bg-primary" />
-            <span className="size-2 animate-pulse rounded-full bg-primary [animation-delay:150ms]" />
-            <span className="size-2 animate-pulse rounded-full bg-primary [animation-delay:300ms]" />
-          </div>
+          <span className="animate-pulse">Garaad AI is thinking...</span>
         </div>
       )}
     </div>

@@ -117,10 +117,11 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
           <ChatWelcome />
         ) : (
           <>
-            {/* Existing reusable message list */}
+            {/* Render messages with streaming state */}
             <ChatMessageList
               messages={displayMessages}
               isResponding={status === "submitted"}
+              isStreaming={status === "streaming"}
             />
 
             {/* AI streaming status */}

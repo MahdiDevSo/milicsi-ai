@@ -1,0 +1,62 @@
+
+/* Garaad AI Markdown Design System */
+
+.garaad-markdown {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Headings */
+.garaad-markdown h1,
+.garaad-markdown h2,
+.garaad-markdown h3 {
+  color: var(--foreground);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.garaad-markdown h1 {
+  font-size: 1.5rem;
+}
+
+.garaad-markdown h2 {
+  font-size: 1.25rem;
+}
+
+.garaad-markdown h3 {
+  font-size: 1.125rem;
+}
+
+/* Code block container */
+.garaad-markdown [data-streamdown="code-block"] {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Prevent long code from overflowing the chat */
+.garaad-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* Responsive tables */
+.garaad-markdown [data-streamdown="table-wrapper"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Links */
+.garaad-markdown a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Accessible text selection */
+.garaad-markdown ::selection {
+  background: #7bd456;
+  color: #1e2e3e;
+}
