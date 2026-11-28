@@ -16,6 +16,7 @@ export default defineConfig({
     "./src/db/auth-schema.ts",
     "./src/db/chat-schema.ts",
     "./src/db/image-schema.ts",
+    "./src/db/image-edit-schema.ts",
   ],
 
   // Version-controlled SQL migrations
