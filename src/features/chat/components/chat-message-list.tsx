@@ -19,7 +19,7 @@ export function ChatMessageList({
       {/* Render conversation messages */}
       {messages.map((message, index) => (
         <ChatMessage
-          key={message.id}
+          key={`${message.id}-${index}`}
           message={message}
           isStreaming={
             isStreaming &&
