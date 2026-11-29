@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { BrainCircuit, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -62,16 +63,11 @@ export function MobileChatSidebar({
           <SheetTitle>
             <Link
               href="/"
+              aria-label="Milicsi AI home"
               onClick={() => onOpenChange(false)}
               className="flex items-center gap-3"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-green">
-                <BrainCircuit size={22} aria-hidden="true" />
-              </span>
-
-              <span className="text-base font-bold text-foreground">
-                Garaad AI
-              </span>
+              <BrandLogo variant="horizontal" width={155} />
             </Link>
           </SheetTitle>
 
@@ -90,7 +86,7 @@ export function MobileChatSidebar({
 
         {/* Mobile footer */}
         <div className="border-t border-line p-4">
-          <p className="text-xs text-muted-foreground">Garaad AI Workspace</p>
+          <p className="text-xs text-muted-foreground">Milicsi AI Workspace</p>
         </div>
       </SheetContent>
     </Sheet>

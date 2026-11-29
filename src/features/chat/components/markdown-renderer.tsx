@@ -29,7 +29,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
         },
       }}
       disallowedElements={["img"]}
-      className="garaad-markdown min-w-0 w-full break-words text-sm leading-7 text-foreground"
+      className="milicsi-markdown min-w-0 w-full break-words text-sm leading-7 text-foreground"
     >
       {content}
     </Streamdown>

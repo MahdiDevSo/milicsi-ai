@@ -40,7 +40,7 @@ export function ChatMessageList({
             <BrainCircuit size={18} aria-hidden="true" />
           </div>
 
-          <span className="animate-pulse">Garaad AI is thinking...</span>
+          <span className="animate-pulse">Milicsi AI is thinking...</span>
         </div>
       )}
     </div>

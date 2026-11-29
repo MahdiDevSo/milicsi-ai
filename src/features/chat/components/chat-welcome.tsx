@@ -1,6 +1,6 @@
 import { BrainCircuit, ImageIcon, Sparkles } from "lucide-react";
 
-// Preview the main capabilities of Garaad AI.
+// Preview the main capabilities of Milicsi AI.
 const capabilities = [
   {
     icon: Sparkles,
@@ -46,7 +46,7 @@ export function ChatWelcome() {
 
       {/* Short description */}
       <p className="mt-2 max-w-md text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-        Explore ideas, ask questions, and create with Garaad AI.
+        Explore ideas, ask questions, and create with Milicsi AI.
       </p>
 
       {/* Responsive capability cards */}

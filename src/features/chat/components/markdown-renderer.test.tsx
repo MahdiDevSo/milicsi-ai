@@ -5,11 +5,11 @@ import { MarkdownRenderer } from "./markdown-renderer";
 
 describe("MarkdownRenderer", () => {
   it("renders Markdown headings", () => {
-    render(<MarkdownRenderer content="## Hello Garaad AI" />);
+    render(<MarkdownRenderer content="## Hello Milicsi AI" />);
 
     expect(
       screen.getByRole("heading", {
-        name: "Hello Garaad AI",
+        name: "Hello Milicsi AI",
         level: 2,
       }),
     ).toBeInTheDocument();

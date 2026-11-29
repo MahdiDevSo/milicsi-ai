@@ -64,7 +64,7 @@ describe("ChatWorkspace", () => {
           parts: [
             {
               type: "text",
-              text: "Hello from Garaad AI",
+              text: "Hello from Milicsi AI",
             },
           ],
         },
@@ -74,7 +74,7 @@ describe("ChatWorkspace", () => {
 
     render(<ChatWorkspace {...defaultProps} />);
 
-    expect(screen.getByText("Hello from Garaad AI")).toBeInTheDocument();
+    expect(screen.getByText("Hello from Milicsi AI")).toBeInTheDocument();
   });
 
   it("shows loading while waiting for AI", () => {

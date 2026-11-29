@@ -87,7 +87,7 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
             </h1>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              Create beautiful images with Garaad AI.
+              Create beautiful images with Milicsi AI.
             </p>
           </header>
 

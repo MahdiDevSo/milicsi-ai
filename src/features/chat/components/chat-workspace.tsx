@@ -130,7 +130,7 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
                 role="status"
                 className="mx-auto w-full max-w-3xl px-4 pb-3 text-xs text-muted-foreground sm:px-6"
               >
-                Garaad AI is responding...
+                Milicsi AI is responding...
               </p>
             )}
 
