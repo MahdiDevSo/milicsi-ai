@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BrainCircuit, Check, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderer } from "./markdown-renderer";
 
@@ -39,8 +40,8 @@ export function ChatMessage({
     >
       {/* Assistant avatar */}
       {!isUser && (
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-navy text-brand-green">
-          <BrainCircuit size={18} aria-hidden="true" />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-navy">
+          <BrandLogo variant="icon" width={22} />
         </div>
       )}
 
@@ -52,7 +53,7 @@ export function ChatMessage({
       >
         {isUser ? (
           // Render user messages as plain text.
-          <div className="whitespace-pre-wrap break-words rounded-2xl bg-surface-muted px-4 py-3 text-sm leading-7">
+          <div className="whitespace-pre-wrap wrap-break-word rounded-2xl bg-surface-muted px-4 py-3 text-sm leading-7">
             {message.content}
           </div>
         ) : (
