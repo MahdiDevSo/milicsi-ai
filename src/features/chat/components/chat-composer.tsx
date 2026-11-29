@@ -54,7 +54,7 @@ export function ChatComposer({
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto w-full max-w-3xl">
-      <div className="rounded-2xl border border-line bg-surface p-3 shadow-[var(--shadow-panel)] transition-colors focus-within:border-ring">
+      <div className="rounded-2xl border border-line bg-surface p-3 shadow-(--shadow-panel) transition-colors focus-within:border-ring">
         {/* Chat message input */}
         <Textarea
           aria-label="Chat message"
