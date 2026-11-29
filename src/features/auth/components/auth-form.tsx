@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BrainCircuit } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { GoogleSignInButton } from "./google-sign-in-button";
@@ -77,10 +77,10 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-sm">
-        {/* Official Garaad branding */}
+        {/* Official Milicsi AI branding */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-brand-navy text-brand-green">
-            <BrainCircuit size={25} aria-hidden="true" />
+          <div className="mx-auto mb-4 flex items-center justify-center">
+            <BrandLogo variant="horizontal" width={180} />
           </div>
 
           <h1 className="text-2xl font-semibold text-foreground">
@@ -89,8 +89,8 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           <p className="mt-2 text-sm text-muted-foreground">
             {isSignUp
-              ? "Start your journey with Garaad AI."
-              : "Sign in to your Garaad AI workspace."}
+              ? "Start your journey with Milicsi AI."
+              : "Sign in to your Milicsi AI workspace."}
           </p>
         </div>
 

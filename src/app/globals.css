@@ -1,5 +1,5 @@
 /* =========================================
-   GARAAD AI GLOBAL STYLES
+   MILICSI AI GLOBAL STYLES
    Next.js + Tailwind CSS v4 + shadcn/ui
    Theme source: src/styles/tokens.css
 ========================================= */
@@ -156,6 +156,28 @@
     color: var(--brand-navy);
   }
 }
+
+
+/* Official Milicsi AI logo variants */
+
+.brand-logo-light {
+  display: block;
+}
+
+.brand-logo-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-dark {
+  display: block;
+}
+
+
+
 
 /* =========================================
    6. SCROLLBAR UTILITIES

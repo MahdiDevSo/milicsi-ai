@@ -60,7 +60,7 @@ describe("ChatWorkspace", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.queryByText("Garaad AI is responding..."),
+      screen.queryByText("Milicsi AI is responding..."),
     ).not.toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe("ChatWorkspace", () => {
         parts: [
           {
             type: "text",
-            text: "Hello from Garaad AI",
+            text: "Hello from Milicsi AI",
           },
         ],
       },
@@ -86,9 +86,9 @@ describe("ChatWorkspace", () => {
 
     render(<ChatWorkspace {...defaultProps} />);
 
-    expect(screen.getByText("Hello from Garaad AI")).toBeInTheDocument();
+    expect(screen.getByText("Hello from Milicsi AI")).toBeInTheDocument();
 
-    expect(screen.getByText("Garaad AI is responding...")).toBeInTheDocument();
+    expect(screen.getByText("Milicsi AI is responding...")).toBeInTheDocument();
   });
 
   it("shows loading while waiting for AI", () => {

@@ -58,7 +58,7 @@ export function ChatComposer({
         {/* Chat message input */}
         <Textarea
           aria-label="Chat message"
-          placeholder="Ask Garaad anything..."
+          placeholder="Ask Milicsi anything..."
           value={input}
           maxLength={MAX_MESSAGE_LENGTH}
           onChange={(event) => setInput(event.target.value)}

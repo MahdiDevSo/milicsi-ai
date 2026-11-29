@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BrainCircuit, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -46,24 +47,10 @@ export function ChatSidebar({
       <div className="flex h-18 shrink-0 items-center justify-between gap-2 px-4">
         <Link
           href="/"
-          aria-label="Garaad AI home"
+          aria-label="Milicsi AI home"
           className="flex min-w-0 items-center gap-3"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-green">
-            <BrainCircuit size={22} aria-hidden="true" />
-          </span>
-
-          {!collapsed && (
-            <span className="min-w-0">
-              <span className="block text-sm font-bold text-foreground">
-                Garaad AI
-              </span>
-
-              <span className="block text-xs text-muted-foreground">
-                Intelligent workspace
-              </span>
-            </span>
-          )}
+          <BrandLogo variant={collapsed ? "icon" : "horizontal"} width={155} />
         </Link>
 
         {/* Collapse button */}
@@ -124,12 +111,12 @@ export function ChatSidebar({
           }`}
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-sm font-bold text-brand-navy">
-            G
+            M
           </span>
 
           {!collapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground">Garaad AI</p>
+              <p className="text-sm font-medium text-foreground">Milicsi AI</p>
 
               <p className="text-xs text-muted-foreground">Workspace preview</p>
             </div>

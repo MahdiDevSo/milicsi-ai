@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+
 import "./globals.css";
 
 // Load and optimize the application font
@@ -11,9 +12,20 @@ const geist = Geist({
 
 // Application metadata
 export const metadata: Metadata = {
-  title: "Garaad AI | Intelligent Workspace",
+  title: {
+    default: "Milicsi AI",
+    template: "%s | Milicsi AI",
+  },
+
   description:
-    "Garaad AI is an intelligent workspace for conversations, ideas, and AI-powered creativity.",
+    "Milicsi AI is your intelligent workspace for AI chat, image creation, image editing, and document research.",
+
+  applicationName: "Milicsi AI",
+
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+  },
 };
 
 // Global layout shared by all routes

@@ -124,7 +124,7 @@ export function ChatShell({
               {/* Workspace title */}
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-foreground">
-                  Garaad AI
+                  Milicsi AI
                 </h2>
 
                 <p className="text-xs text-muted-foreground">
@@ -175,7 +175,7 @@ export function ChatShell({
           {/* Fixed application footer */}
           <footer className="shrink-0 px-4 pb-3 text-center">
             <p className="text-xs text-muted-foreground">
-              Garaad AI can make mistakes. Verify important information.
+              Milicsi AI can make mistakes. Verify important information.
             </p>
           </footer>
         </div>

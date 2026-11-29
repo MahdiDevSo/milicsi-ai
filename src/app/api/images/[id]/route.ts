@@ -58,7 +58,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "Content-Disposition": download
-          ? `attachment; filename="garaad-${id}.${extension}"`
+          ? `attachment; filename="milicsi-${id}.${extension}"`
           : "inline",
       },
     });
