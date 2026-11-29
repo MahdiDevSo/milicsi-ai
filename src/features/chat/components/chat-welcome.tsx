@@ -1,4 +1,8 @@
+"use client";
+
 import { BrainCircuit, ImageIcon, Sparkles } from "lucide-react";
+
+import { BrandLogo } from "@/components/brand/brand-logo";
 
 // Preview the main capabilities of Milicsi AI.
 const capabilities = [
@@ -32,8 +36,8 @@ export function ChatWelcome() {
       "
     >
       {/* Brand icon */}
-      <div className="mb-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-green sm:mb-5 sm:size-12">
-        <BrainCircuit size={23} strokeWidth={1.8} aria-hidden="true" />
+      <div className="mb-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-navy sm:mb-5 sm:size-12">
+        <BrandLogo variant="icon" width={28} />
       </div>
 
       {/* Main heading */}

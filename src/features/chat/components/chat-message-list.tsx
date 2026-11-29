@@ -1,4 +1,4 @@
-import { BrainCircuit } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
 
 import { ChatMessage } from "./chat-message";
 import type { ChatMessageData } from "../types/chat.types";
@@ -36,8 +36,8 @@ export function ChatMessageList({
           aria-label="AI is responding"
           className="flex items-center gap-3 text-sm text-muted-foreground"
         >
-          <div className="flex size-8 items-center justify-center rounded-full bg-brand-navy text-brand-green">
-            <BrainCircuit size={18} aria-hidden="true" />
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-navy">
+            <BrandLogo variant="icon" width={22} />
           </div>
 
           <span className="animate-pulse">Milicsi AI is thinking...</span>
