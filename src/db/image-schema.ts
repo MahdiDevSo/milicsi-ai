@@ -27,6 +27,16 @@ export const generatedImages = pgTable(
     })
       .defaultNow()
       .notNull(),
+
+    // Track when an image is logically deleted.
+    deletedAt: timestamp("deleted_at", {
+      withTimezone: true,
+    }),
+
+    // Track when the image blob is physically deleted.
+    blobDeletedAt: timestamp("blob_deleted_at", {
+      withTimezone: true,
+    }),
   },
   (table) => [
     index("generated_images_user_created_idx").on(

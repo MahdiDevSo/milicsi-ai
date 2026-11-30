@@ -2,19 +2,28 @@ import { randomUUID } from "node:crypto";
 
 import { get, put, del } from "@vercel/blob";
 import { z } from "zod";
+import { and, eq } from "drizzle-orm";
+
+import { db } from "@/db";
+import { imageEdits } from "@/db/image-edit-schema";
 
 import { auth } from "@/lib/auth";
 import { getImage } from "@/features/images/server/repository";
+
 import {
   detectImageType,
   editImage,
 } from "@/features/images/server/edit-image";
 
 import {
-  createImageEdit,
   updateImageEditStatus,
   completeImageEdit,
 } from "@/features/images/server/edit-repository";
+
+import {
+  ImageUsageError,
+  reserveImageEdit,
+} from "@/features/images/server/image-usage";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -26,6 +35,7 @@ const requestSchema = z
   .object({
     sourceImageId: z.string().uuid(),
     prompt: z.string().trim().min(5).max(2000),
+    requestKey: z.string().uuid(),
   })
   .strict();
 
@@ -38,6 +48,7 @@ async function readSourceImage(stream: ReadableStream<Uint8Array>) {
   try {
     while (true) {
       const { done, value } = await reader.read();
+
       if (done) break;
 
       total += value.byteLength;
@@ -53,7 +64,11 @@ async function readSourceImage(stream: ReadableStream<Uint8Array>) {
     reader.releaseLock();
   }
 
-  const bytes = Buffer.concat(chunks);
+  if (total === 0) {
+    throw new Error("Empty source image.");
+  }
+
+  const bytes = Buffer.concat(chunks, total);
   const mimeType = detectImageType(bytes);
 
   return { bytes, mimeType };
@@ -128,19 +143,92 @@ export async function POST(request: Request) {
   }
 
   try {
-    // 5. Verify ownership of the source image.
+    // 5. Reserve an editing operation before calling the provider.
+    let reservation;
+
+    try {
+      reservation = await reserveImageEdit({
+        userId,
+        sourceImageId: parsed.data.sourceImageId,
+        prompt: parsed.data.prompt,
+        requestKey: parsed.data.requestKey,
+      });
+    } catch (error) {
+      if (error instanceof ImageUsageError) {
+        const status = error.code === "SOURCE_UNAVAILABLE" ? 404 : 429;
+
+        return Response.json({ error: error.code }, { status });
+      }
+
+      throw error;
+    }
+
+    // Reuse persisted state instead of restarting OpenRouter.
+    if (!reservation.created) {
+      const [existing] = await db
+        .select({
+          id: imageEdits.id,
+          status: imageEdits.status,
+          sourceImageId: imageEdits.sourceImageId,
+          outputImageId: imageEdits.outputImageId,
+        })
+        .from(imageEdits)
+        .where(
+          and(
+            eq(imageEdits.id, reservation.id),
+            eq(imageEdits.userId, session.user.id),
+          ),
+        )
+        .limit(1);
+
+      if (!existing) {
+        return Response.json({ error: "Job unavailable." }, { status: 404 });
+      }
+
+      if (existing.status === "COMPLETED" && existing.outputImageId) {
+        return Response.json({
+          editId: existing.id,
+          sourceImageId: existing.sourceImageId,
+          image: {
+            id: existing.outputImageId,
+            url: `/api/images/${existing.outputImageId}`,
+          },
+          status: "COMPLETED",
+        });
+      }
+
+      return Response.json(
+        {
+          editId: existing.id,
+          status: existing.status,
+        },
+        { status: 202 },
+      );
+    }
+
+    // Only a newly reserved operation may enter processing.
+    editId = reservation.id;
+
+    await updateImageEditStatus(editId, userId, "PROCESSING");
+
+    // 6. Verify ownership of the source image.
     const source = await getImage(parsed.data.sourceImageId, userId);
 
     if (!source) {
+      await updateImageEditStatus(editId, userId, "FAILED");
+
       return Response.json({ error: "Image not found." }, { status: 404 });
     }
 
-    // 6. Load the source from private Blob storage.
+    // 7. Load the source from private Blob storage.
     const blob = await get(source.pathname, {
       access: "private",
+      useCache: false,
     });
 
     if (!blob || blob.statusCode !== 200) {
+      await updateImageEditStatus(editId, userId, "FAILED");
+
       return Response.json(
         { error: "Source image unavailable." },
         { status: 404 },
@@ -152,15 +240,6 @@ export async function POST(request: Request) {
     if (sourceImage.mimeType !== source.mimeType) {
       throw new Error("Stored image format mismatch.");
     }
-
-    // 7. Create a tracked editing operation.
-    editId = await createImageEdit({
-      userId,
-      sourceImageId: source.id,
-      prompt: parsed.data.prompt,
-    });
-
-    await updateImageEditStatus(editId, userId, "PROCESSING");
 
     // 8. Request a new edited image.
     const result = await editImage({
@@ -180,11 +259,13 @@ export async function POST(request: Request) {
 
     // 9. Save the edited output as a new private file.
     const uploaded = await put(
-      `images/edits/${outputId}.${extension}`,
+      `images/edits/${userId}/${outputId}.${extension}`,
       result.bytes,
       {
         access: "private",
         contentType: result.mimeType,
+        addRandomSuffix: false,
+        allowOverwrite: false,
       },
     );
 
@@ -235,7 +316,10 @@ export async function POST(request: Request) {
     }
 
     return Response.json(
-      { error: "Unable to edit image. Please try again." },
+      {
+        editId,
+        error: "Editing could not be confirmed. Check history before retrying.",
+      },
       { status: 500 },
     );
   }

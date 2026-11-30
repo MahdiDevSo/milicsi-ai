@@ -1,25 +1,38 @@
-
 import { randomUUID } from "node:crypto";
 
 import { del, put } from "@vercel/blob";
 
 import { auth } from "@/lib/auth";
+
 import { saveImage } from "@/features/images/server/repository";
-import { detectImageType } from "@/features/images/server/edit-image";
+
+import { readUpload } from "@/features/images/server/read-upload";
+
+import {
+  ImageValidationError,
+  validateImage,
+} from "@/features/images/server/validate-image";
 
 export const runtime = "nodejs";
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 1024 * 1024;
+const HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+};
 
-const extensions = {
+const EXTENSIONS = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
 } as const;
 
+/**
+ * Authenticated raw-image upload.
+ *
+ * Authentication, origin, file size, decoding and
+ * ownership are enforced on the server.
+ */
 export async function POST(request: Request) {
-  // Verify the authenticated user.
   const session = await auth.api.getSession({
     headers: request.headers,
   });
@@ -27,136 +40,119 @@ export async function POST(request: Request) {
   if (!session) {
     return Response.json(
       { error: "Unauthorized." },
-      { status: 401 },
+      { status: 401, headers: HEADERS },
     );
   }
 
-  // Only accept requests from our application.
-  const baseURL = process.env.BETTER_AUTH_URL;
-  const origin = request.headers.get("origin");
-
-  if (!baseURL || origin !== new URL(baseURL).origin) {
-    return Response.json(
-      { error: "Forbidden." },
-      { status: 403 },
-    );
-  }
-
-  // Reject obviously oversized requests early.
-  const declaredLength = Number(
-    request.headers.get("content-length"),
-  );
+  const appOrigin = process.env.BETTER_AUTH_URL;
 
   if (
-    Number.isFinite(declaredLength) &&
-    declaredLength > MAX_REQUEST_BYTES
+    !appOrigin ||
+    request.headers.get("origin") !== new URL(appOrigin).origin
   ) {
     return Response.json(
-      { error: "Upload exceeds the allowed size." },
-      { status: 413 },
+      { error: "Forbidden." },
+      { status: 403, headers: HEADERS },
     );
   }
 
-  const contentType = request.headers.get("content-type");
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
 
-  if (!contentType?.startsWith("multipart/form-data")) {
+  if (
+    contentType !== "image/png" &&
+    contentType !== "image/jpeg" &&
+    contentType !== "image/webp"
+  ) {
     return Response.json(
-      { error: "Expected multipart/form-data." },
-      { status: 415 },
+      { error: "Unsupported image type." },
+      { status: 415, headers: HEADERS },
     );
   }
 
-  let form: FormData;
+  let source: Buffer;
 
   try {
-    form = await request.formData();
+    source = await readUpload(request);
   } catch {
     return Response.json(
-      { error: "Invalid upload request." },
-      { status: 400 },
+      { error: "Invalid or oversized upload." },
+      { status: 413, headers: HEADERS },
     );
   }
 
-  const file = form.get("file");
-
-  if (!(file instanceof File)) {
-    return Response.json(
-      { error: "Image file is required." },
-      { status: 400 },
-    );
-  }
-
-  if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
-    return Response.json(
-      { error: "Image must be between 1 byte and 10 MB." },
-      { status: 413 },
-    );
-  }
-
-  // Validate actual image signature, not filename alone.
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  let mimeType: ReturnType<typeof detectImageType>;
+  let image: Awaited<ReturnType<typeof validateImage>>;
 
   try {
-    mimeType = detectImageType(bytes);
-  } catch {
-    return Response.json(
-      { error: "Unsupported image format." },
-      { status: 415 },
-    );
-  }
+    image = await validateImage(source);
 
-  if (file.type !== mimeType) {
+    if (image.mimeType !== contentType) {
+      return Response.json(
+        { error: "Image format mismatch." },
+        { status: 415, headers: HEADERS },
+      );
+    }
+  } catch (error) {
     return Response.json(
-      { error: "Image type does not match its content." },
-      { status: 415 },
+      {
+        error:
+          error instanceof ImageValidationError
+            ? error.message
+            : "Invalid image.",
+      },
+      { status: 400, headers: HEADERS },
     );
   }
 
   const id = randomUUID();
-  const pathname = `images/uploads/${id}.${extensions[mimeType]}`;
+  const extension = EXTENSIONS[image.mimeType];
 
-  let uploadedPath: string | undefined;
+  const pathname = `images/uploads/${session.user.id}/${id}.${extension}`;
+
+  let savedPath: string | null = null;
 
   try {
-    // Preserve the original in private storage.
-    const blob = await put(pathname, bytes, {
+    const blob = await put(pathname, image.bytes, {
       access: "private",
-      contentType: mimeType,
+      contentType: image.mimeType,
+      addRandomSuffix: false,
+      allowOverwrite: false,
     });
 
-    uploadedPath = blob.pathname;
+    savedPath = blob.pathname;
 
-    // Reuse existing generated_images metadata table.
     await saveImage({
       id,
       userId: session.user.id,
       prompt: "User uploaded image",
       model: "user-upload",
       pathname: blob.pathname,
-      mimeType,
+      mimeType: image.mimeType,
     });
 
     return Response.json(
       {
         id,
-        prompt: file.name,
+        prompt: "Uploaded image",
         url: `/api/images/${id}`,
       },
-      { status: 201 },
+      { status: 201, headers: HEADERS },
     );
   } catch {
-    // Avoid leaving an orphaned Blob on database failure.
-    if (uploadedPath) {
-      await del(uploadedPath).catch(() => {
-        console.error("Upload cleanup failed.");
-      });
+    if (savedPath) {
+      try {
+        await del(savedPath);
+      } catch {
+        console.error("Upload rollback failed.");
+      }
     }
 
     return Response.json(
-      { error: "Unable to upload image." },
-      { status: 500 },
+      { error: "Unable to save image." },
+      { status: 500, headers: HEADERS },
     );
   }
 }

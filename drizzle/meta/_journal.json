@@ -29,6 +29,20 @@
       "when": 1795862057181,
       "tag": "0003_rich_riptide",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796037803402,
+      "tag": "0004_sour_rafael_vega",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796046723821,
+      "tag": "0005_shallow_power_man",
+      "breakpoints": true
     }
   ]
 }
