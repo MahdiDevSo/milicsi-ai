@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 
 import { db } from "@/db";
 import { imageEdits } from "@/db/image-edit-schema";
@@ -79,4 +79,21 @@ export async function completeImageEdit(input: {
       throw new Error("Image editing job is not processing.");
     }
   });
+}
+
+// Load recent editing operations for the authenticated user.
+export async function listImageEdits(userId: string) {
+  return db
+    .select({
+      id: imageEdits.id,
+      sourceImageId: imageEdits.sourceImageId,
+      outputImageId: imageEdits.outputImageId,
+      prompt: imageEdits.prompt,
+      status: imageEdits.status,
+      createdAt: imageEdits.createdAt,
+    })
+    .from(imageEdits)
+    .where(eq(imageEdits.userId, userId))
+    .orderBy(desc(imageEdits.createdAt))
+    .limit(20);
 }
