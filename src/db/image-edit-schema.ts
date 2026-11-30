@@ -4,6 +4,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -30,6 +31,9 @@ export const imageEdits = pgTable(
       .references(() => user.id, {
         onDelete: "cascade",
       }),
+
+    // Prevent duplicate editing requests for the same user.
+    requestKey: uuid("request_key"),
 
     // Original image. Never overwrite it.
     sourceImageId: text("source_image_id")
@@ -64,5 +68,10 @@ export const imageEdits = pgTable(
   },
   (table) => [
     index("image_edits_user_created_idx").on(table.userId, table.createdAt),
+
+    uniqueIndex("image_edits_user_request_key_unique").on(
+      table.userId,
+      table.requestKey,
+    ),
   ],
 );

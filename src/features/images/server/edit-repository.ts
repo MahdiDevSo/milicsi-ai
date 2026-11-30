@@ -1,27 +1,51 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, desc, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
 import { imageEdits } from "@/db/image-edit-schema";
 import { generatedImages } from "@/db/image-schema";
 
-// Create an editing job owned by the current user.
+/**
+ * Create an editing job only while its source is active.
+ *
+ * Locking the same image row as the deletion service
+ * prevents new edit jobs from racing with deletion.
+ */
 export async function createImageEdit(input: {
   userId: string;
   sourceImageId: string;
   prompt: string;
 }) {
-  const id = randomUUID();
+  return db.transaction(async (tx) => {
+    const [source] = await tx
+      .select({ id: generatedImages.id })
+      .from(generatedImages)
+      .where(
+        and(
+          eq(generatedImages.id, input.sourceImageId),
+          eq(generatedImages.userId, input.userId),
+          isNull(generatedImages.deletedAt),
+        ),
+      )
+      .for("update")
+      .limit(1);
 
-  await db.insert(imageEdits).values({
-    id,
-    userId: input.userId,
-    sourceImageId: input.sourceImageId,
-    prompt: input.prompt,
-    status: "PENDING",
+    if (!source) {
+      throw new Error("Source image is unavailable.");
+    }
+
+    const id = randomUUID();
+
+    await tx.insert(imageEdits).values({
+      id,
+      userId: input.userId,
+      sourceImageId: source.id,
+      prompt: input.prompt,
+      status: "PENDING",
+    });
+
+    return id;
   });
-
-  return id;
 }
 
 // Record the current editing status.
@@ -79,4 +103,21 @@ export async function completeImageEdit(input: {
       throw new Error("Image editing job is not processing.");
     }
   });
+}
+
+// Load recent editing operations for the authenticated user.
+export async function listImageEdits(userId: string) {
+  return db
+    .select({
+      id: imageEdits.id,
+      sourceImageId: imageEdits.sourceImageId,
+      outputImageId: imageEdits.outputImageId,
+      prompt: imageEdits.prompt,
+      status: imageEdits.status,
+      createdAt: imageEdits.createdAt,
+    })
+    .from(imageEdits)
+    .where(eq(imageEdits.userId, userId))
+    .orderBy(desc(imageEdits.createdAt))
+    .limit(20);
 }

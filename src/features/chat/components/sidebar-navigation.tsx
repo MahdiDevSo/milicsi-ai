@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ImagePlus, MessageSquare, Plus, Sparkles } from "lucide-react";
+import {
+  ImagePlus,
+  MessageSquare,
+  Plus,
+  Sparkles,
+  WandSparkles,
+} from "lucide-react";
 
 import {
   Tooltip,
@@ -34,6 +40,7 @@ export function SidebarNavigation({
   // Detect the current application route
   const pathname = usePathname();
   const isImagesActive = pathname === "/images";
+  const isImageEditorActive = pathname === "/images/edit";
 
   // Shared styles for the New Chat button
   const newChatClasses = `
@@ -95,6 +102,31 @@ export function SidebarNavigation({
           <ImagePlus size={19} aria-hidden="true" />
 
           {!collapsed && <span>Create images</span>}
+        </Link>
+      </div>
+
+      {/* Image editor navigation */}
+      <div className="px-3 pt-2">
+        <Link
+          href="/images/edit"
+          onClick={onNavigate}
+          aria-label="Image Editor"
+          aria-current={isImageEditorActive ? "page" : undefined}
+          title={collapsed ? "Image Editor" : undefined}
+          className={`
+            flex min-h-10 items-center gap-3 rounded-lg
+            px-3 text-sm transition-colors hover:bg-surface-muted
+            ${collapsed ? "justify-center" : ""}
+            ${
+              isImageEditorActive
+                ? "bg-surface-muted font-medium text-foreground"
+                : "text-muted-foreground"
+            }
+          `}
+        >
+          <WandSparkles size={19} className="shrink-0" aria-hidden="true" />
+
+          {!collapsed && <span>Image Editor</span>}
         </Link>
       </div>
 

@@ -8,4 +8,6 @@ afterEach(() => {
 });
 
 // jsdom does not implement element scrolling
-Element.prototype.scrollTo = vi.fn();
+if (typeof Element !== "undefined") {
+  Element.prototype.scrollTo = vi.fn();
+}
