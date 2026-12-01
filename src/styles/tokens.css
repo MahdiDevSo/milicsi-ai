@@ -6,41 +6,30 @@
 ========================================= */
 
 :root {
-  /* -----------------------------------------
-     1. OFFICIAL BRAND
-     Keep these colors consistent in both themes.
-  ----------------------------------------- */
+  /* 1. Official Brand */
   --brand-navy: #1e2e3e;
   --brand-green: #7bd456;
   --brand-white: #ffffff;
 
-  /* -----------------------------------------
-     2. BACKGROUNDS & SURFACES
-  ----------------------------------------- */
-  --background: #f8fafc;
-  --foreground: #1e2e3e;
+  --brand-radius: 0.875rem;
 
-  --surface: #ffffff;
+  /* 2. Backgrounds & Surfaces */
+  --background: #f8fafc;
+  --foreground: var(--brand-navy);
+
+  --surface: var(--brand-white);
   --surface-muted: #f1f5f9;
 
-  /* -----------------------------------------
-     3. PRIMARY ACTIONS
-  ----------------------------------------- */
+  /* 3. Primary Actions */
   --primary: var(--brand-navy);
   --primary-foreground: var(--brand-white);
   --primary-hover: #334155;
 
-  /* -----------------------------------------
-     4. SECONDARY ACTIONS
-  ----------------------------------------- */
+  /* 4. Secondary Actions */
   --secondary: #f1f5f9;
   --secondary-foreground: var(--brand-navy);
 
-  /* -----------------------------------------
-     5. ACCENT & BRAND HIGHLIGHTS
-     Accent is used for subtle UI interactions.
-     Brand highlight keeps the official green.
-  ----------------------------------------- */
+  /* 5. Accent & Brand Highlights */
   --accent: #e9f9e6;
   --accent-foreground: var(--brand-navy);
   --accent-hover: #d8f2d0;
@@ -48,39 +37,28 @@
   --brand-highlight: var(--brand-green);
   --brand-highlight-foreground: var(--brand-navy);
 
-  /* -----------------------------------------
-     6. CARDS & POPOVERS
-  ----------------------------------------- */
+  /* 6. Cards & Popovers */
   --card: var(--surface);
   --card-foreground: var(--foreground);
 
   --popover: var(--surface);
   --popover-foreground: var(--foreground);
 
-  /* -----------------------------------------
-     7. MUTED CONTENT
-  ----------------------------------------- */
+  /* 7. Muted Content */
   --muted: var(--surface-muted);
   --muted-foreground: #64748b;
 
-  /* -----------------------------------------
-     8. BORDERS, INPUTS & FOCUS
-  ----------------------------------------- */
+  /* 8. Borders, Inputs & Focus */
   --border: #e2e8f0;
   --input: #cbd5e1;
   --ring: #548c38;
 
-  /* -----------------------------------------
-     9. DESTRUCTIVE ACTIONS
-  ----------------------------------------- */
+  /* 9. Destructive Actions */
   --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: var(--brand-white);
 
-  /* -----------------------------------------
-     10. SIDEBAR
-     Chat navigation and conversation history.
-  ----------------------------------------- */
-  --sidebar: #ffffff;
+  /* 10. Sidebar */
+  --sidebar: var(--brand-white);
   --sidebar-foreground: var(--foreground);
 
   --sidebar-primary: var(--brand-navy);
@@ -92,38 +70,27 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  /* -----------------------------------------
-     11. CHART COLORS
-     Available for usage dashboards and analytics.
-  ----------------------------------------- */
-  --chart-1: #1e2e3e;
+  /* 11. Chart Colors */
+  --chart-1: var(--brand-navy);
   --chart-2: #548c38;
   --chart-3: #64748b;
-  --chart-4: #7bd456;
+  --chart-4: var(--brand-green);
   --chart-5: #94a3b8;
 
-  /* -----------------------------------------
-     12. LAYOUT & SPACING
-  ----------------------------------------- */
+  /* 12. Layout & Spacing */
   --space-app: 1.5rem;
   --sidebar-width: 16rem;
   --sidebar-width-icon: 3rem;
 
-  /* -----------------------------------------
-     13. BORDER RADIUS
-  ----------------------------------------- */
+  /* 13. Border Radius */
   --radius: 0.75rem;
   --corner-card: 1rem;
   --corner-control: var(--radius);
 
-  /* -----------------------------------------
-     14. ELEVATION
-  ----------------------------------------- */
-  --shadow-panel: 0 8px 30px rgb(16 24 40 / 0.05);
+  /* 14. Elevation */
+  --panel-shadow: 0 8px 30px rgb(16 24 40 / 0.05);
 
-  /* -----------------------------------------
-     15. THEME PREFERENCE
-  ----------------------------------------- */
+  /* 15. Theme Preference */
   color-scheme: light;
 }
 
@@ -133,97 +100,70 @@
 
 [data-theme="dark"],
 .dark {
-  /* -----------------------------------------
-     1. BACKGROUNDS & SURFACES
-  ----------------------------------------- */
+  /* 1. Backgrounds & Surfaces */
   --background: #0f1720;
   --foreground: #f8fafc;
 
   --surface: #192532;
   --surface-muted: #263544;
 
-  /* -----------------------------------------
-     2. PRIMARY ACTIONS
-  ----------------------------------------- */
+  /* 2. Primary Actions */
   --primary: var(--brand-green);
   --primary-foreground: var(--brand-navy);
   --primary-hover: #95df75;
 
-  /* -----------------------------------------
-     3. SECONDARY ACTIONS
-  ----------------------------------------- */
+  /* 3. Secondary Actions */
   --secondary: #263544;
-  --secondary-foreground: #f8fafc;
+  --secondary-foreground: var(--foreground);
 
-  /* -----------------------------------------
-     4. ACCENT & BRAND HIGHLIGHTS
-  ----------------------------------------- */
+  /* 4. Accent */
   --accent: #334a3e;
   --accent-foreground: #e2fbd4;
   --accent-hover: #435f4e;
 
-  --brand-highlight: var(--brand-green);
-  --brand-highlight-foreground: var(--brand-navy);
-
-  /* -----------------------------------------
-     5. CARDS & POPOVERS
-  ----------------------------------------- */
+  /* 5. Cards & Popovers */
   --card: var(--surface);
   --card-foreground: var(--foreground);
 
   --popover: var(--surface);
   --popover-foreground: var(--foreground);
 
-  /* -----------------------------------------
-     6. MUTED CONTENT
-  ----------------------------------------- */
+  /* 6. Muted Content */
   --muted: var(--surface-muted);
   --muted-foreground: #b4c0cd;
 
-  /* -----------------------------------------
-     7. BORDERS, INPUTS & FOCUS
-  ----------------------------------------- */
+  /* 7. Borders, Inputs & Focus */
   --border: #384a5b;
   --input: #4b5e70;
   --ring: var(--brand-green);
 
-  /* -----------------------------------------
-     8. DESTRUCTIVE ACTIONS
-  ----------------------------------------- */
+  /* 8. Destructive Actions */
   --destructive: #f87171;
-  --destructive-foreground: #1e2e3e;
+  --destructive-foreground: var(--brand-navy);
 
-  /* -----------------------------------------
-     9. SIDEBAR
-  ----------------------------------------- */
-  --sidebar: #192532;
-  --sidebar-foreground: #f8fafc;
+  /* 9. Sidebar */
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
 
   --sidebar-primary: var(--brand-green);
   --sidebar-primary-foreground: var(--brand-navy);
 
-  --sidebar-accent: #263544;
-  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-accent: var(--surface-muted);
+  --sidebar-accent-foreground: var(--foreground);
 
-  --sidebar-border: #384a5b;
-  --sidebar-ring: var(--brand-green);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 
-  /* -----------------------------------------
-     10. CHART COLORS
-  ----------------------------------------- */
-  --chart-1: #7bd456;
+  /* 10. Chart Colors */
+  --chart-1: var(--brand-green);
   --chart-2: #95df75;
   --chart-3: #94a3b8;
   --chart-4: #548c38;
   --chart-5: #cbd5e1;
 
-  /* -----------------------------------------
-     11. ELEVATION
-  ----------------------------------------- */
-  --shadow-panel: 0 8px 30px rgb(0 0 0 / 0.2);
+  /* 11. Elevation */
+  --panel-shadow: 0 8px 30px rgb(0 0 0 / 0.2);
 
-  /* -----------------------------------------
-     12. THEME PREFERENCE
-  ----------------------------------------- */
+  /* 12. Theme Preference */
   color-scheme: dark;
 }

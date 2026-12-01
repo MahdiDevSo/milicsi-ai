@@ -1,54 +1,98 @@
-
 import Image from "next/image";
+import Link from "next/link";
+
+import { BRAND, type BrandLogoMode } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
-  variant?: "horizontal" | "icon";
+  variant?: BrandLogoMode;
+  href?: string;
   width?: number;
+  height?: number;
   className?: string;
+  priority?: boolean;
 }
 
+/**
+ * Reusable official Milicsi AI logo.
+ *
+ * - Automatically switches between light and dark logos.
+ * - Supports all official brand logo variants.
+ * - Supports linked and non-linked usage.
+ * - Preserves original brand artwork.
+ */
 export function BrandLogo({
   variant = "horizontal",
-  width = 160,
-  className = "",
+  href,
+  width,
+  height,
+  className,
+  priority = false,
 }: BrandLogoProps) {
-  // Compact logo for collapsed sidebar.
-  if (variant === "icon") {
-    return (
-      <Image
-        src="/brand/icon-only.svg"
-        alt="Milicsi AI"
-        width={40}
-        height={40}
-        className={className}
-        priority
-      />
-    );
+  const isIcon = variant === "icon" || variant === "appIcon";
+
+  const logoWidth = width ?? (isIcon ? 40 : 160);
+
+  const logoHeight =
+    height ?? (isIcon ? logoWidth : Math.round(logoWidth * 0.3));
+
+  // Linked logos use the Link's accessible name.
+  const alt = href ? "" : BRAND.name;
+
+  const image = (
+    <span className={cn("inline-flex shrink-0 items-center", className)}>
+      {variant === "horizontal" ? (
+        <>
+          {/* Light theme logo */}
+          <Image
+            src={BRAND.logos.primary}
+            alt={alt}
+            width={logoWidth}
+            height={logoHeight}
+            priority={priority}
+            unoptimized
+            className="block h-auto object-contain dark:hidden"
+          />
+
+          {/* Dark theme logo */}
+          <Image
+            src={BRAND.logos.dark}
+            alt={alt}
+            width={logoWidth}
+            height={logoHeight}
+            priority={priority}
+            unoptimized
+            className="hidden h-auto object-contain dark:block"
+          />
+        </>
+      ) : (
+        /* Other official logo variants */
+        <Image
+          src={BRAND.logos[variant]}
+          alt={alt}
+          width={logoWidth}
+          height={logoHeight}
+          priority={priority}
+          unoptimized={variant !== "appIcon"}
+          className="block h-auto object-contain"
+        />
+      )}
+    </span>
+  );
+
+  // Render without navigation if href is not provided.
+  if (!href) {
+    return image;
   }
 
+  // Render a linked logo.
   return (
-    <span
-      className={`inline-flex items-center ${className}`}
+    <Link
+      href={href}
+      aria-label={`${BRAND.name} home`}
+      className="milicsi-focus inline-flex items-center rounded-md"
     >
-      {/* Light theme logo */}
-      <Image
-        src="/brand/primary-horizontal.svg"
-        alt="Milicsi AI"
-        width={width}
-        height={Math.round(width * 0.3)}
-        className="brand-logo-light h-auto"
-        priority
-      />
-
-      {/* Dark theme logo */}
-      <Image
-        src="/brand/dark-transparent.svg"
-        alt="Milicsi AI"
-        width={width}
-        height={Math.round(width * 0.3)}
-        className="brand-logo-dark hidden h-auto"
-        priority
-      />
-    </span>
+      {image}
+    </Link>
   );
 }

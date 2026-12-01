@@ -6,9 +6,9 @@
 
 /* 1. Framework and component styles */
 @import "tailwindcss";
-@import "../styles/tokens.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../styles/tokens.css";
 @import "../styles/markdown.css";
 
 /* 2. Streamdown source scanning */
@@ -16,7 +16,9 @@
 @source "../../node_modules/@streamdown/code/dist/*.js";
 
 /* 3. Dark mode utilities */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)
+);
 
 /* =========================================
    4. TAILWIND THEME MAPPING
@@ -28,10 +30,11 @@
   --color-brand-navy: var(--brand-navy);
   --color-brand-green: var(--brand-green);
   --color-brand-white: var(--brand-white);
+
   --color-brand-highlight: var(--brand-highlight);
   --color-brand-highlight-foreground: var(--brand-highlight-foreground);
 
-  /* Backgrounds */
+  /* Backgrounds & Surfaces */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -63,7 +66,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
-  /* Borders and Focus */
+  /* Borders, Inputs & Focus */
   --color-border: var(--border);
   --color-line: var(--border);
   --color-input: var(--input);
@@ -83,14 +86,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Charts */
+  /* Chart Colors */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Layout */
+  /* Layout & Spacing */
   --spacing-app: var(--space-app);
 
   /* Border Radius */
@@ -104,12 +107,15 @@
 
   --radius-card: var(--corner-card);
   --radius-control: var(--corner-control);
+  --radius-brand: var(--brand-radius);
 
-  /* Font */
+  /* Typography */
   --font-sans: var(--font-geist-sans), Arial, sans-serif;
   --font-heading: var(--font-geist-sans), Arial, sans-serif;
+  --font-brand: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 
-  /* Shadow */
+  /* Shadows */
   --shadow-panel: var(--panel-shadow);
 }
 
@@ -157,7 +163,9 @@
   }
 }
 
-/* Official Milicsi AI logo variants */
+/* =========================================
+   6. OFFICIAL BRAND LOGO VARIANTS
+========================================= */
 
 .brand-logo-light {
   display: block;
@@ -167,16 +175,28 @@
   display: none;
 }
 
-:root[data-theme="dark"] .brand-logo-light {
+:root:is([data-theme="dark"], .dark) .brand-logo-light {
   display: none;
 }
 
-:root[data-theme="dark"] .brand-logo-dark {
+:root:is([data-theme="dark"], .dark) .brand-logo-dark {
   display: block;
 }
 
 /* =========================================
-   6. SCROLLBAR UTILITIES
+   7. ACCESSIBLE BRAND FOCUS
+========================================= */
+
+@utility milicsi-focus {
+  outline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+}
+
+/* =========================================
+   8. SCROLLBAR UTILITIES
 ========================================= */
 
 /* Main workspace vertical scrolling. */
@@ -230,7 +250,7 @@
   }
 }
 
-/* Hide desktop and mobile conversation history scrollbars. */
+/* Desktop and mobile conversation history scrolling. */
 [aria-label="Conversation history"] {
   scrollbar-width: none;
   overscroll-behavior: contain;
