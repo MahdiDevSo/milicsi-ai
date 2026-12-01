@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,6 +11,13 @@ import { ImageWorkspace } from "@/features/images/components/image-workspace";
 import { listImages } from "@/features/images/server/repository";
 import { listConversations } from "@/features/conversations/server/repository";
 
+export const metadata: Metadata = {
+  title: "Image Generation",
+};
+
+/**
+ * Protected AI image generation workspace.
+ */
 export default async function ImagesPage() {
   // Protect the image workspace.
   const session = await auth.api.getSession({

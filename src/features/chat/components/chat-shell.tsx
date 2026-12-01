@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
+
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+
 import type { UIMessage } from "ai";
 import { Moon, Sun } from "lucide-react";
 
@@ -17,8 +20,6 @@ import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { ChatSidebar } from "./chat-sidebar";
 import { MobileChatSidebar } from "./mobile-chat-sidebar";
 import { ChatWorkspace } from "./chat-workspace";
-
-type Theme = "light" | "dark";
 
 // Define the data required by the shared application shell
 interface ChatShellProps {
@@ -39,32 +40,23 @@ export function ChatShell({
 }: ChatShellProps) {
   const router = useRouter();
 
+  // Use the global theme provider.
+  const { resolvedTheme, setTheme } = useTheme();
+
   // Desktop sidebar state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Mobile sidebar state
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Application theme state
-  const [theme, setTheme] = useState<Theme>("light");
-
-  // Apply theme to the HTML root, including portal components
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-
-    return () => {
-      delete document.documentElement.dataset.theme;
-    };
-  }, [theme]);
-
   // Toggle desktop sidebar
   function toggleSidebar() {
     setSidebarCollapsed((previous) => !previous);
   }
 
-  // Toggle light and dark themes
+  // Toggle the global application theme.
   function toggleTheme() {
-    setTheme((previous) => (previous === "light" ? "dark" : "light"));
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }
 
   // Create a new conversation in the database
@@ -138,25 +130,28 @@ export function ChatShell({
               {/* Sign out */}
               <SignOutButton />
 
-              {/* Theme switcher */}
+              {/* Global theme switcher */}
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                aria-label={
-                  theme === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
-                }
-                aria-pressed={theme === "dark"}
+                aria-label="Toggle color theme"
                 onClick={toggleTheme}
                 className="size-9 shrink-0 rounded-lg"
               >
-                {theme === "light" ? (
-                  <Moon size={19} aria-hidden="true" />
-                ) : (
-                  <Sun size={19} aria-hidden="true" />
-                )}
+                {/* Light mode icon */}
+                <Moon
+                  size={19}
+                  aria-hidden="true"
+                  className="block dark:hidden"
+                />
+
+                {/* Dark mode icon */}
+                <Sun
+                  size={19}
+                  aria-hidden="true"
+                  className="hidden dark:block"
+                />
               </Button>
             </div>
           </header>
