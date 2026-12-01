@@ -16,8 +16,7 @@ export function ImageUploader({
   onUpload,
   onError,
 }: ImageUploaderProps) {
-  // Validate basic file restrictions before uploading.
-  // The backend must independently validate all files.
+  // Client checks are convenience only; the backend validates every file.
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: {
       "image/png": [".png"],
@@ -28,52 +27,47 @@ export function ImageUploader({
     maxFiles: 1,
     maxSize: 4 * 1024 * 1024,
     disabled: isBusy,
-
     onDropAccepted: (files) => {
       const file = files[0];
-
-      if (file) {
-        void onUpload(file);
-      }
+      if (file) void onUpload(file);
     },
-
     onDropRejected: () => {
       onError("Select one PNG, JPEG or WebP image up to 4 MiB.");
     },
   });
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-semibold">1. Choose an image</h2>
+    <div
+      {...getRootProps()}
+      className={`flex min-w-0 shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-4 transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ${
+        isDragActive
+          ? "border-brand-green bg-brand-green/10"
+          : "border-line bg-surface hover:border-brand-green/50 hover:bg-surface-muted"
+      } ${isBusy ? "cursor-not-allowed opacity-60" : ""}`}
+    >
+      <input {...getInputProps()} />
 
-      <div
-        {...getRootProps()}
-        className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
-          isDragActive
-            ? "border-brand-green bg-surface-muted"
-            : "border-line bg-surface hover:bg-surface-muted"
-        }`}
-      >
-        <input {...getInputProps()} />
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-green">
+        <ImagePlus size={20} aria-hidden="true" />
+      </span>
 
-        <ImagePlus
-          className="mx-auto mb-3 text-muted-foreground"
-          size={28}
-          aria-hidden="true"
-        />
-
-        <p className="text-sm font-medium" role="status" aria-live="polite">
+      <div className="min-w-0 flex-1 space-y-1">
+        <p
+          className="wrap-break-word text-sm font-semibold tracking-tight text-foreground"
+          role="status"
+          aria-live="polite"
+        >
           {isUploading
             ? "Uploading image..."
             : isDragActive
               ? "Drop your image here"
-              : "Drag an image here or click to browse"}
+              : "Upload an image"}
         </p>
 
-        <p className="mt-2 text-xs text-muted-foreground">
-          PNG, JPEG, WebP · Maximum 4 MiB
+        <p className="wrap-break-word text-[11px] leading-relaxed text-muted-foreground">
+          Drag and drop or click. PNG, JPEG, WebP, up to 4 MiB.
         </p>
       </div>
-    </section>
+    </div>
   );
 }

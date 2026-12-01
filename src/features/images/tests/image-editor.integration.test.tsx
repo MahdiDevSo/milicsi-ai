@@ -55,19 +55,25 @@ describe("ImageEditor integration", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "1. Choose an image",
+        name: "Your images",
       }),
     ).toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", {
-        name: "Or select an existing image",
+        name: "Edit history",
       }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("heading", {
-        name: "Edit History",
+      screen.getByRole("textbox", {
+        name: "Describe your changes",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("tablist", {
+        name: "Canvas view",
       }),
     ).toBeInTheDocument();
 
@@ -94,7 +100,7 @@ describe("ImageEditor integration", () => {
     // Type instructions into the editor.
     fireEvent.change(
       screen.getByRole("textbox", {
-        name: "2. Describe your changes",
+        name: "Describe your changes",
       }),
       {
         target: {
@@ -118,13 +124,29 @@ describe("ImageEditor integration", () => {
       });
     });
 
-    // The new image must appear without replacing the original.
+    // Wait until the edited image becomes available.
+    await waitFor(() => {
+      expect(
+        screen.getByRole("tab", {
+          name: "Edited",
+        }),
+      ).toBeEnabled();
+    });
+
+    // Open the edited image preview.
+    fireEvent.click(
+      screen.getByRole("tab", {
+        name: "Edited",
+      }),
+    );
+
     expect(
       await screen.findByRole("img", {
         name: "AI-edited image",
       }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("src", `/api/images/${editedId}`);
 
+    // Both images must remain in the gallery.
     expect(
       screen.getByRole("button", {
         name: "Select image: Original product photo",
@@ -138,13 +160,13 @@ describe("ImageEditor integration", () => {
     ).toBeInTheDocument();
 
     // History records the completed edit.
-    expect(screen.getByText("Edit V1")).toBeInTheDocument();
-    expect(screen.getByText("COMPLETED")).toBeInTheDocument();
+    expect(screen.getByText(/Edit V1/i)).toBeInTheDocument();
+    expect(screen.getByText(/^completed$/i)).toBeInTheDocument();
 
     // Download points to the edited image ID.
     expect(
       screen.getByRole("link", {
-        name: /^Download Edited$/,
+        name: /^Edited$/,
       }),
     ).toHaveAttribute("href", `/api/images/${editedId}?download=1`);
   });
@@ -164,7 +186,7 @@ describe("ImageEditor integration", () => {
 
     fireEvent.change(
       screen.getByRole("textbox", {
-        name: "2. Describe your changes",
+        name: "Describe your changes",
       }),
       {
         target: {
@@ -209,7 +231,9 @@ describe("ImageEditor integration", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText("Your edited image will appear here."),
+      screen.getByText(
+        "Describe a change on the right. The edited result appears here.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -222,7 +246,7 @@ describe("ImageEditor integration", () => {
 
     fireEvent.change(
       screen.getByRole("textbox", {
-        name: "2. Describe your changes",
+        name: "Describe your changes",
       }),
       {
         target: {
@@ -251,12 +275,18 @@ describe("ImageEditor integration", () => {
 
     // A failed operation must not create a fake output.
     expect(
+      screen.getByRole("tab", {
+        name: "Edited",
+      }),
+    ).toBeDisabled();
+
+    expect(
       screen.queryByRole("img", {
         name: "AI-edited image",
       }),
     ).not.toBeInTheDocument();
 
-    expect(screen.getByText("No edits yet.")).toBeInTheDocument();
+    expect(screen.getByText(/No edits yet/i)).toBeInTheDocument();
   });
 
   it("uploads a new source and keeps the existing image", async () => {

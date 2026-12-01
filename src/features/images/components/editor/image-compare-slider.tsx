@@ -8,10 +8,9 @@ interface ImageCompareSliderProps {
 }
 
 /**
- * Accessible before/after image comparison.
- *
- * Both images use identical dimensions and positioning.
- * The range input supports keyboard and touch interaction.
+ * Adaptive before/after comparison.
+ * The original image determines the canvas dimensions.
+ * The range input handles keyboard and touch.
  */
 export function ImageCompareSlider({
   beforeUrl,
@@ -20,61 +19,56 @@ export function ImageCompareSlider({
   const [position, setPosition] = useState(50);
 
   return (
-    <div className="space-y-4">
+    <div className="flex w-fit max-w-full min-w-0 flex-col gap-3">
+      {/* Adaptive comparison canvas */}
       <div
-        className="relative aspect-square overflow-hidden rounded-xl border border-border bg-muted"
+        className="relative w-fit max-w-full select-none overflow-hidden rounded-lg"
         aria-hidden="true"
       >
-        {/* Original image forms the full background. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={beforeUrl}
           alt=""
-          className="absolute inset-0 size-full object-contain"
           draggable={false}
+          className="block h-auto max-h-[55dvh] w-auto max-w-full object-contain"
         />
 
-        {/* Edited image maintains the same full canvas dimensions. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={afterUrl}
           alt=""
           draggable={false}
-          className="absolute inset-0 size-full object-contain"
-          style={{
-            clipPath: `inset(0 ${100 - position}% 0 0)`,
-          }}
+          className="absolute inset-0 h-full w-full object-contain object-center"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         />
 
-        {/* Visible comparison divider. */}
+        {/* Comparison divider */}
         <div
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-md"
+          className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-brand-green shadow-md"
           style={{ left: `${position}%` }}
         />
       </div>
 
-      <label
-        htmlFor="image-compare-range"
-        className="block text-sm font-medium"
-      >
-        Before and after comparison
-      </label>
+      {/* Comparison controls */}
+      <div className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-surface-muted px-2 py-1.5">
+        <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+          Edited
+        </span>
 
-      <input
-        id="image-compare-range"
-        type="range"
-        min={0}
-        max={100}
-        value={position}
-        onChange={(event) => setPosition(Number(event.target.value))}
-        className="w-full accent-[#7BD456]"
-        aria-label="Reveal edited image"
-        aria-valuetext={`${position}% edited image revealed`}
-      />
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={position}
+          onChange={(event) => setPosition(Number(event.target.value))}
+          className="h-7 min-w-0 flex-1 cursor-ew-resize accent-brand-green focus-visible:outline-2 focus-visible:outline-ring"
+          aria-label="Reveal edited image"
+          aria-valuetext={`${position}% edited image revealed`}
+        />
 
-      <div className="flex justify-between text-xs text-muted-foreground">
-        <span>Original</span>
-        <span>Edited</span>
+        <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+          Original
+        </span>
       </div>
     </div>
   );

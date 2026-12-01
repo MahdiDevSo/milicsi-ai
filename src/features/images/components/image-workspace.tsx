@@ -70,25 +70,50 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
       {/* Single scrollable image workspace */}
-      <div className="workspace-scroll min-h-0 min-w-0 flex-1">
+      <div className="workspace-scroll min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div
-          className={`mx-auto flex w-full max-w-6xl flex-col px-4 py-6 sm:px-6 ${
+          className={`mx-auto flex w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8 ${
             isEmpty ? "min-h-full justify-center" : ""
           }`}
         >
           {/* Workspace heading */}
-          <header className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-brand-navy text-brand-green">
-              <ImagePlus size={25} aria-hidden="true" />
+          <header
+            className={
+              isEmpty
+                ? "mb-6 text-center"
+                : "mb-6 flex items-center gap-3 border-b border-line pb-5"
+            }
+          >
+            <div
+              className={`flex shrink-0 items-center justify-center bg-brand-navy text-brand-green ${
+                isEmpty
+                  ? "mx-auto mb-4 size-14 rounded-2xl"
+                  : "size-10 rounded-xl"
+              }`}
+            >
+              <ImagePlus
+                className={isEmpty ? "size-7" : "size-5"}
+                aria-hidden="true"
+              />
             </div>
 
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Imagine something new.
-            </h1>
+            <div className="min-w-0">
+              <h1
+                className={`font-semibold tracking-tight text-foreground ${
+                  isEmpty ? "text-2xl sm:text-3xl" : "text-lg"
+                }`}
+              >
+                Imagine something new.
+              </h1>
 
-            <p className="mt-2 text-sm text-muted-foreground">
-              Create beautiful images with Milicsi AI.
-            </p>
+              <p
+                className={`text-muted-foreground ${
+                  isEmpty ? "mt-2 text-sm" : "mt-0.5 text-xs"
+                }`}
+              >
+                Create beautiful images with Milicsi AI.
+              </p>
+            </div>
           </header>
 
           {/* Loading state */}
@@ -96,11 +121,11 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
             <div
               role="status"
               aria-live="polite"
-              className="mx-auto mb-6 flex aspect-video w-full max-w-sm flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-surface-muted"
+              className="mx-auto mb-6 flex aspect-video w-full max-w-xs flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-surface-muted"
             >
               <LoaderCircle
                 size={26}
-                className="animate-spin text-primary"
+                className="animate-spin text-primary motion-reduce:animate-none"
                 aria-hidden="true"
               />
 
@@ -123,29 +148,32 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
 
           {/* Gallery heading */}
           {images.length > 0 && (
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-foreground">
                 Your images
               </h2>
 
-              <span className="text-xs text-muted-foreground">
+              <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs text-muted-foreground">
                 {images.length} {images.length === 1 ? "image" : "images"}
               </span>
             </div>
           )}
 
           {/* Responsive image gallery */}
-          <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-2 items-start gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
             {images.map((image) => (
-              <article key={image.id} className="group min-w-0">
+              <article
+                key={image.id}
+                className="group min-w-0 overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-ring/50"
+              >
                 {/* Fit the entire image without cropping. */}
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-muted">
+                <div className="relative aspect-square overflow-hidden bg-surface-muted">
                   <Image
                     src={image.url}
                     alt={image.prompt}
                     fill
                     unoptimized
-                    sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
+                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 20vw"
                     className="object-contain"
                   />
 
@@ -155,17 +183,17 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
                     download
                     aria-label="Download image"
                     title="Download image"
-                    className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+                    className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
                   >
-                    <Download size={17} aria-hidden="true" />
+                    <Download size={16} aria-hidden="true" />
                   </a>
                 </div>
 
                 {/* Image description */}
-                <div className="px-1 pb-2 pt-3">
+                <div className="border-t border-line px-3 py-2.5">
                   <p
                     title={image.prompt}
-                    className="line-clamp-2 wrap-break-word text-sm leading-5 text-muted-foreground"
+                    className="line-clamp-2 wrap-break-word text-xs leading-5 text-muted-foreground"
                   >
                     {image.prompt}
                   </p>
@@ -179,11 +207,14 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
       {/* Fixed bottom image composer */}
       <form
         onSubmit={handleGenerate}
-        className="mx-auto w-full max-w-3xl shrink-0 bg-background px-4 pb-3 pt-2 sm:px-6"
+        className="mx-auto w-full max-w-3xl shrink-0 bg-background px-4 pb-4 pt-3 sm:px-6"
       >
         {/* Error feedback */}
         {error && (
-          <p role="alert" className="mb-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mb-3 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
@@ -202,14 +233,14 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
           />
 
           {/* Composer toolbar */}
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className="flex items-center gap-2 rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground">
                 <ImagePlus size={15} aria-hidden="true" />
                 Create image
               </span>
 
-              <span className="hidden text-xs text-muted-foreground sm:inline">
+              <span className="hidden text-xs tabular-nums text-muted-foreground sm:inline">
                 {prompt.length}/2000
               </span>
             </div>
@@ -219,12 +250,12 @@ export function ImageWorkspace({ initialImages }: ImageWorkspaceProps) {
               size="icon"
               disabled={!canGenerate}
               aria-label="Generate image"
-              className="size-9 shrink-0 rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+              className="size-10 shrink-0 rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
             >
               {isPending ? (
                 <LoaderCircle
                   size={18}
-                  className="animate-spin"
+                  className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
               ) : (

@@ -6,11 +6,17 @@ interface ImageOperationStatusProps {
   operation: ImageOperation;
 }
 
+const cardClass =
+  "min-w-0 shrink-0 rounded-2xl border border-line bg-surface p-4";
+
 /**
  * Display observable operation state.
  *
  * Upload percentages represent transmitted bytes.
  * AI editing has no estimated percentage.
+ *
+ * Compact layout for the side panel: long messages wrap instead of
+ * overflowing (min-w-0 + break-words).
  */
 export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
   if (operation.stage === "idle") {
@@ -22,14 +28,16 @@ export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
 
     return (
       <div
-        className="space-y-2 rounded-xl border border-line bg-surface p-4"
+        className={`${cardClass} space-y-3`}
         role="status"
         aria-live="polite"
       >
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium">Uploading image</p>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-foreground">
+            Uploading image
+          </p>
 
-          <span className="text-xs text-muted-foreground">
+          <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
             {percentage === null ? "Uploading..." : `${percentage}%`}
           </span>
         </div>
@@ -39,20 +47,20 @@ export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
             value={percentage}
             max={100}
             aria-label="Image upload progress"
-            className="h-2 w-full accent-[#7BD456]"
+            className="block h-2 w-full overflow-hidden rounded-full accent-brand-green"
           />
         ) : (
           <div
             role="progressbar"
             aria-label="Uploading image"
             aria-valuetext="Progress unknown"
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+            className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
           >
-            <div className="h-full w-1/3 animate-pulse rounded-full bg-[#7BD456]" />
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-green motion-reduce:animate-none" />
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Transferring image to the server.
         </p>
       </div>
@@ -67,19 +75,19 @@ export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
         role="status"
         aria-live="polite"
         aria-busy="true"
-        className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4"
+        className={`${cardClass} flex items-start gap-3`}
       >
         <LoaderCircle
-          className="size-5 shrink-0 animate-spin text-[#7BD456]"
+          className="mt-0.5 size-5 shrink-0 animate-spin text-brand-green motion-reduce:animate-none"
           aria-hidden="true"
         />
 
-        <div className="space-y-1">
-          <p className="text-sm font-medium">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="wrap-break-word text-xs font-semibold text-foreground">
             {isEditing ? "Waiting for AI editing" : "Finishing image upload"}
           </p>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="wrap-break-word text-xs leading-relaxed text-muted-foreground">
             {isEditing
               ? "The editing request is running. This may take some time."
               : "Transfer completed. Waiting for server confirmation."}
@@ -94,14 +102,16 @@ export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4"
+        className={`${cardClass} flex items-center gap-3 border-brand-green/25 bg-brand-green/5`}
       >
         <CheckCircle2
-          className="size-5 shrink-0 text-[#7BD456]"
+          className="size-5 shrink-0 text-brand-green"
           aria-hidden="true"
         />
 
-        <p className="text-sm font-medium">{operation.message}</p>
+        <p className="min-w-0 wrap-break-word text-xs font-medium leading-relaxed text-foreground">
+          {operation.message}
+        </p>
       </div>
     );
   }
@@ -109,17 +119,21 @@ export function ImageOperationStatus({ operation }: ImageOperationStatusProps) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4"
+      className="flex min-w-0 shrink-0 items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4"
     >
       <AlertCircle
         className="mt-0.5 size-5 shrink-0 text-destructive"
         aria-hidden="true"
       />
 
-      <div className="space-y-1">
-        <p className="text-sm font-medium">Operation unsuccessful</p>
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-xs font-semibold text-foreground">
+          Operation unsuccessful
+        </p>
 
-        <p className="text-sm text-destructive">{operation.message}</p>
+        <p className="wrap-break-word text-xs leading-relaxed text-destructive">
+          {operation.message}
+        </p>
       </div>
     </div>
   );

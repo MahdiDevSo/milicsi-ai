@@ -31,29 +31,30 @@ export function ImageEditor({ initialImages, initialEdits }: ImageEditorProps) {
   });
 
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-        {/* Workspace heading */}
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold text-foreground">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
+      {/* Workspace heading */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 sm:px-6">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-lg font-semibold tracking-tight text-foreground">
             AI Image Editor
           </h1>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
             Transform images with Milicsi AI. Your original image stays
             unchanged.
           </p>
-        </header>
+        </div>
 
         {/* Workspace actions are separate from storage operations. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             disabled={editor.isBusy}
             onClick={editor.clearEditor}
+            className="h-9 gap-2 rounded-lg px-3 text-xs font-medium"
           >
-            <Eraser className="mr-2 size-4" aria-hidden="true" />
+            <Eraser className="size-4 shrink-0" aria-hidden="true" />
             Clear Editor
           </Button>
 
@@ -66,62 +67,74 @@ export function ImageEditor({ initialImages, initialEdits }: ImageEditorProps) {
                 editor.requestDelete(editor.sourceId);
               }
             }}
-            className="text-destructive"
+            className="h-9 gap-2 rounded-lg border-destructive/20 bg-destructive/5 px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
-            <Trash2 className="mr-2 size-4" aria-hidden="true" />
+            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
             Delete Selected
           </Button>
         </div>
+      </header>
 
-        {/* Upload a new source image */}
-        <ImageUploader
-          isBusy={editor.isBusy}
-          isUploading={editor.isUploading}
-          onUpload={editor.uploadImage}
-          onError={editor.showError}
-        />
+      {/* Single scrollable workspace */}
+      <div className="workspace-scroll flex-1">
+        {/* Responsive workspace */}
+        <div className="mx-auto grid w-full max-w-400 min-w-0 grid-cols-1 items-start gap-4 p-3 sm:p-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
+          {/* Image workspace */}
+          <section className="min-w-0 space-y-4">
+            {/* Compare selected source and current output */}
+            <ImageComparison
+              source={editor.source}
+              outputId={editor.outputId}
+              images={editor.images}
+              isBusy={editor.isBusy}
+              isEditing={editor.isEditing}
+              onReEdit={editor.handleReEdit}
+              onDelete={editor.requestDelete}
+            />
 
-        {/* Show real upload progress and confirmed operation states. */}
-        <ImageOperationStatus operation={editor.operation} />
+            {/* Choose an image already owned by this user */}
+            <ImageGallery
+              images={editor.images}
+              selectedImageId={editor.sourceId}
+              isBusy={editor.isBusy}
+              onSelect={editor.selectImage}
+            />
+          </section>
 
-        {/* Choose an image already owned by this user */}
-        <ImageGallery
-          images={editor.images}
-          selectedImageId={editor.sourceId}
-          isBusy={editor.isBusy}
-          onSelect={editor.selectImage}
-        />
+          {/* Editing tools */}
+          <aside className="min-w-0 space-y-3">
+            {/* Upload a new source image */}
+            <ImageUploader
+              isBusy={editor.isBusy}
+              isUploading={editor.isUploading}
+              onUpload={editor.uploadImage}
+              onError={editor.showError}
+            />
 
-        {/* Compare selected source and current output */}
-        <ImageComparison
-          source={editor.source}
-          outputId={editor.outputId}
-          images={editor.images}
-          isBusy={editor.isBusy}
-          isEditing={editor.isEditing}
-          onReEdit={editor.handleReEdit}
-          onDelete={editor.requestDelete}
-        />
+            {/* Show real upload progress and confirmed operation states. */}
+            <ImageOperationStatus operation={editor.operation} />
 
-        {/* Edit prompt and AI request */}
-        <ImageEditForm
-          prompt={editor.prompt}
-          error={editor.error}
-          isBusy={editor.isBusy}
-          isEditing={editor.isEditing}
-          canEdit={editor.canEdit}
-          onPromptChange={editor.setPrompt}
-          onGenerate={editor.generateEdit}
-        />
+            {/* Edit prompt and AI request */}
+            <ImageEditForm
+              prompt={editor.prompt}
+              error={editor.error}
+              isBusy={editor.isBusy}
+              isEditing={editor.isEditing}
+              canEdit={editor.canEdit}
+              onPromptChange={editor.setPrompt}
+              onGenerate={editor.generateEdit}
+            />
 
-        {/* Persisted image editing history */}
-        <ImageEditHistory
-          history={editor.history}
-          images={editor.images}
-          isBusy={editor.isBusy}
-          onReEdit={editor.handleReEdit}
-          onViewComparison={editor.viewComparison}
-        />
+            {/* Persisted image editing history */}
+            <ImageEditHistory
+              history={editor.history}
+              images={editor.images}
+              isBusy={editor.isBusy}
+              onReEdit={editor.handleReEdit}
+              onViewComparison={editor.viewComparison}
+            />
+          </aside>
+        </div>
       </div>
 
       {/* One shared confirmation dialog for all image actions. */}
@@ -131,6 +144,6 @@ export function ImageEditor({ initialImages, initialEdits }: ImageEditorProps) {
         onCancel={editor.cancelDelete}
         onConfirm={editor.confirmDelete}
       />
-    </main>
+    </section>
   );
 }

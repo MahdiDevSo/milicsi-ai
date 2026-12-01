@@ -22,7 +22,7 @@ describe("Image download filenames", () => {
         kind: "original",
         mimeType: "image/png",
       }),
-    ).toBe(`milicsi-original-${originalId}.png`);
+    ).toBe(`milicsi-${originalId}.png`);
   });
 
   it("generates a separate edited filename", () => {
@@ -32,7 +32,7 @@ describe("Image download filenames", () => {
         kind: "edited",
         mimeType: "image/png",
       }),
-    ).toBe(`milicsi-edited-${editedId}.png`);
+    ).toBe(`milicsi-${editedId}.png`);
   });
 
   it("uses the correct JPEG extension", () => {
@@ -42,7 +42,7 @@ describe("Image download filenames", () => {
         kind: "original",
         mimeType: "image/jpeg",
       }),
-    ).toBe(`milicsi-original-${originalId}.jpg`);
+    ).toBe(`milicsi-${originalId}.jpg`);
   });
 
   it("uses the correct WebP extension", () => {
@@ -52,7 +52,7 @@ describe("Image download filenames", () => {
         kind: "edited",
         mimeType: "image/webp",
       }),
-    ).toBe(`milicsi-edited-${editedId}.webp`);
+    ).toBe(`milicsi-${editedId}.webp`);
   });
 
   it("creates distinct filenames for distinct IDs", () => {
