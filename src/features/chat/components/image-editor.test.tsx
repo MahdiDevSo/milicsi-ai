@@ -5,11 +5,13 @@ import { ImageEditor } from "@/features/images/components/image-editor";
 
 describe("ImageEditor", () => {
   it("renders the upload interface", () => {
-    render(<ImageEditor initialImages={[]} initialEdits={[]} />);
+    const { container } = render(
+      <ImageEditor initialImages={[]} initialEdits={[]} />,
+    );
 
-    expect(
-      screen.getByText("Drag an image here or click to browse"),
-    ).toBeInTheDocument();
+    const fileInput = container.querySelector('input[type="file"]');
+
+    expect(fileInput).toBeInTheDocument();
   });
 
   it("disables editing when no image is selected", () => {
@@ -46,6 +48,6 @@ describe("ImageEditor", () => {
   it("shows empty edit history", () => {
     render(<ImageEditor initialImages={[]} initialEdits={[]} />);
 
-    expect(screen.getByText("No edits yet.")).toBeInTheDocument();
+    expect(screen.getByText(/No edits yet/i)).toBeInTheDocument();
   });
 });

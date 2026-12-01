@@ -12,58 +12,75 @@ interface ImageGalleryProps {
   onSelect: (imageId: string) => void;
 }
 
+/**
+ * Responsive image gallery.
+ * Images wrap into new rows without horizontal scrolling.
+ */
 export function ImageGallery({
   images,
   selectedImageId,
   isBusy,
   onSelect,
 }: ImageGalleryProps) {
-  if (images.length === 0) {
-    return null;
-  }
+  if (images.length === 0) return null;
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-semibold">Or select an existing image</h2>
+    <section
+      aria-label="Your images"
+      className="w-full min-w-0 max-w-full space-y-3 rounded-2xl border border-line bg-surface p-3 sm:p-4"
+    >
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">
+          Your images
+        </h2>
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+        <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
+          {images.length}
+        </span>
+      </div>
+
+      {/* Responsive gallery without horizontal scrolling */}
+      <ul className="grid min-w-0 grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
         {images.map((image) => {
           const isSelected = selectedImageId === image.id;
 
           return (
-            <div key={image.id} className="space-y-2">
+            <li key={image.id} className="group relative min-w-0">
               <button
                 type="button"
                 disabled={isBusy}
                 onClick={() => onSelect(image.id)}
                 aria-label={`Select image: ${image.prompt}`}
                 aria-pressed={isSelected}
-                className={`w-full overflow-hidden rounded-lg border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  isSelected ? "border-brand-green" : "border-line"
+                className={`relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-surface-muted transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  isSelected
+                    ? "border-brand-green ring-2 ring-brand-green/20"
+                    : "border-line hover:border-brand-green/50"
                 }`}
               >
                 <Image
                   src={image.url}
-                  alt={image.prompt}
-                  width={180}
-                  height={180}
+                  alt=""
+                  fill
                   unoptimized
-                  className="aspect-square w-full object-cover"
+                  sizes="(max-width: 639px) 33vw, (max-width: 1279px) 25vw, (max-width: 1535px) 20vw, 16vw"
+                  className="object-cover"
                 />
               </button>
 
               <a
                 href={`/api/images/${image.id}?download=1`}
+                download
                 aria-label={`Download image: ${image.prompt}`}
-                className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-foreground hover:underline"
+                title="Download"
+                className="absolute right-1 top-1 z-10 flex size-6 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <Download size={14} aria-hidden="true" />
-                Download
+                <Download size={13} aria-hidden="true" />
               </a>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

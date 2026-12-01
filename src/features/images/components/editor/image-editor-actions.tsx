@@ -13,11 +13,13 @@ interface ImageEditorActionsProps {
   onDelete: (imageId: string) => void;
 }
 
+const linkClass =
+  "inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-ring/40 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2";
+
 /**
- * Actions for the currently displayed source/output pair.
- *
- * Downloads use authenticated GET requests.
- * Only Delete starts a deletion workflow.
+ * Actions for the displayed source/output pair.
+ * Downloads use authenticated GET links.
+ * Only Delete starts a confirmed deletion workflow.
  */
 export function ImageEditorActions({
   sourceImageId,
@@ -28,46 +30,50 @@ export function ImageEditorActions({
   onDelete,
 }: ImageEditorActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Start another edit using the current output. */}
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <Button
         type="button"
+        size="sm"
         variant="outline"
         disabled={isBusy || !canReEdit}
         onClick={() => onReEdit(outputImageId)}
+        className="h-9 shrink-0 gap-2 rounded-lg border-brand-green/30 bg-brand-green/10 px-3 text-xs font-medium transition-colors hover:bg-brand-green/20"
       >
-        <WandSparkles className="mr-2 size-4" aria-hidden="true" />
+        <WandSparkles className="size-3.5 shrink-0" aria-hidden="true" />
         Re-edit
       </Button>
 
-      {/* Download the selected source independently. */}
+      {/* Download original image */}
       <a
         href={`/api/images/${sourceImageId}?download=1`}
-        className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        download
+        className={linkClass}
       >
-        <Download size={16} aria-hidden="true" />
-        Download Source
+        <Download size={14} aria-hidden="true" />
+        Original
       </a>
 
-      {/* Download the edited output without changing its source. */}
+      {/* Download edited image */}
       <a
         href={`/api/images/${outputImageId}?download=1`}
-        className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        download
+        className={linkClass}
       >
-        <Download size={16} aria-hidden="true" />
-        Download Edited
+        <Download size={14} aria-hidden="true" />
+        Edited
       </a>
 
-      {/* Deletion remains a separate, confirmed operation. */}
+      {/* Delete only after user confirmation */}
       <Button
         type="button"
+        size="sm"
         variant="outline"
         disabled={isBusy}
         onClick={() => onDelete(outputImageId)}
-        className="text-destructive"
+        className="size-9 shrink-0 rounded-lg border-destructive/20 bg-destructive/5 p-0 text-destructive transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+        aria-label="Delete edited image"
       >
-        <Trash2 className="mr-2 size-4" aria-hidden="true" />
-        Delete
+        <Trash2 className="size-4" aria-hidden="true" />
       </Button>
     </div>
   );

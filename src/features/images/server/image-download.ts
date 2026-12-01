@@ -22,10 +22,7 @@ export function isSupportedImageType(value: string): value is ImageMimeType {
 }
 
 /**
- * Generate a predictable, unique filename for each image ID.
- *
- * The UUID is supplied by our database, never by a filename
- * uploaded by an untrusted user.
+ * Generate a unique filename using the image ID.
  */
 export function createImageDownloadName(input: {
   imageId: string;
@@ -34,15 +31,11 @@ export function createImageDownloadName(input: {
 }): string {
   const extension = EXTENSIONS[input.mimeType];
 
-  return `milicsi-${input.kind}-${input.imageId}.${extension}`;
+  return `milicsi-${input.imageId}.${extension}`;
 }
 
 /**
  * Determine whether an image was produced by an editing job.
- *
- * If an image is an output of a completed edit, label it
- * "edited". Otherwise it is an original generated/uploaded
- * image for download-naming purposes.
  */
 export async function getImageKind(
   imageId: string,

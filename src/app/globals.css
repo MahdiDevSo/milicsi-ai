@@ -157,7 +157,6 @@
   }
 }
 
-
 /* Official Milicsi AI logo variants */
 
 .brand-logo-light {
@@ -176,18 +175,17 @@
   display: block;
 }
 
-
-
-
 /* =========================================
    6. SCROLLBAR UTILITIES
 ========================================= */
 
-/* Main workspace scrollbar */
+/* Main workspace vertical scrolling. */
 @utility workspace-scroll {
+  min-height: 0;
+  min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 
@@ -206,6 +204,20 @@
 
   &::-webkit-scrollbar-thumb:hover {
     background: var(--muted-foreground);
+  }
+}
+
+/* Horizontal image gallery scrolling. */
+@utility gallery-scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

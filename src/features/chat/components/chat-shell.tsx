@@ -97,7 +97,7 @@ export function ChatShell({
   return (
     <TooltipProvider>
       {/* Main application layout without document scrolling */}
-      <div className="app-shell flex h-dvh w-full overflow-hidden bg-background font-sans text-foreground">
+      <div className="app-shell flex h-dvh min-h-0 w-full min-w-0 overflow-hidden bg-background font-sans text-foreground">
         {/* Desktop collapsible sidebar */}
         <ChatSidebar
           collapsed={sidebarCollapsed}
@@ -110,7 +110,7 @@ export function ChatShell({
         {/* Main application area */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {/* Fixed application header */}
-          <header className="flex h-18 shrink-0 items-center justify-between border-b border-line bg-background px-4 sm:px-6">
+          <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-background px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               {/* Mobile navigation using shadcn Sheet */}
               <MobileChatSidebar
@@ -123,11 +123,11 @@ export function ChatShell({
 
               {/* Workspace title */}
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="truncate text-sm font-semibold text-foreground">
                   Milicsi AI
                 </h2>
 
-                <p className="text-xs text-muted-foreground">
+                <p className="truncate text-xs text-muted-foreground">
                   Your intelligent workspace
                 </p>
               </div>
@@ -150,6 +150,7 @@ export function ChatShell({
                 }
                 aria-pressed={theme === "dark"}
                 onClick={toggleTheme}
+                className="size-9 shrink-0 rounded-lg"
               >
                 {theme === "light" ? (
                   <Moon size={19} aria-hidden="true" />
@@ -173,8 +174,8 @@ export function ChatShell({
           </main>
 
           {/* Fixed application footer */}
-          <footer className="shrink-0 px-4 pb-3 text-center">
-            <p className="text-xs text-muted-foreground">
+          <footer className="shrink-0 border-t border-line bg-background px-4 py-2 text-center">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               Milicsi AI can make mistakes. Verify important information.
             </p>
           </footer>

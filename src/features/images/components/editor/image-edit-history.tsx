@@ -27,53 +27,58 @@ export function ImageEditHistory({
   const availableIds = new Set(images.map((image) => image.id));
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Edit History</h2>
+    <section className="min-w-0 space-y-3 rounded-2xl border border-line bg-surface p-4">
+      <h2 className="text-sm font-semibold tracking-tight text-foreground">
+        Edit history
+      </h2>
 
       {history.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No edits yet.</p>
+        <p className="rounded-xl border border-dashed border-line bg-surface-muted px-4 py-6 text-center text-xs text-muted-foreground">
+          No edits yet.
+        </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ul className="min-w-0 space-y-2">
           {history.map((edit) => {
             const outputId = edit.outputImageId;
-
             const isCompleted =
               edit.status === "COMPLETED" && outputId !== null;
-
             const canReEdit = isCompleted && availableIds.has(outputId);
-
             const canCompare =
               canReEdit && availableIds.has(edit.sourceImageId);
 
             return (
-              <article
+              <li
                 key={edit.id}
-                className="space-y-3 rounded-xl border border-line bg-surface p-4"
+                className="min-w-0 space-y-3 rounded-xl border border-line bg-background p-3 transition-colors hover:border-ring/40"
               >
-                {/* Version depth derived from loaded history. */}
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 text-xs font-semibold text-foreground">
                     {getVersionLabel(edit, history)}
                   </p>
 
-                  <span className="text-xs text-muted-foreground">
-                    {edit.status}
+                  <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-[10px] font-medium capitalize text-muted-foreground">
+                    {edit.status.toLowerCase()}
                   </span>
                 </div>
 
-                <p className="line-clamp-2 text-sm">{edit.prompt}</p>
+                <p
+                  title={edit.prompt}
+                  className="line-clamp-2 wrap-break-word text-xs leading-relaxed text-muted-foreground"
+                >
+                  {edit.prompt}
+                </p>
 
-                {/* Failed or incomplete edits have no output actions. */}
                 {isCompleted && outputId && (
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
                     <Button
                       type="button"
+                      size="sm"
                       variant="outline"
                       disabled={isBusy || !canReEdit}
                       onClick={() => onReEdit(outputId)}
                     >
                       <WandSparkles
-                        className="mr-2 size-4"
+                        className="mr-1.5 size-3.5"
                         aria-hidden="true"
                       />
                       Re-edit
@@ -85,16 +90,16 @@ export function ImageEditHistory({
                       onClick={() =>
                         onViewComparison(edit.sourceImageId, outputId)
                       }
-                      className="text-sm font-medium underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       View comparison
                     </button>
                   </div>
                 )}
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </section>
   );
