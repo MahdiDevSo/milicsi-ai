@@ -1,88 +1,79 @@
-"use client";
-
-import { BrainCircuit, ImageIcon, Sparkles } from "lucide-react";
+import { BrainCircuit, ImageIcon, Lightbulb, WandSparkles } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
 
-// Preview the main capabilities of Milicsi AI.
 const capabilities = [
   {
-    icon: Sparkles,
+    icon: Lightbulb,
     title: "Explore ideas",
     description: "Think, learn, and solve problems.",
   },
   {
     icon: BrainCircuit,
     title: "Ask anything",
-    description: "Get helpful answers with AI.",
+    description: "Get answers and explore topics.",
   },
   {
     icon: ImageIcon,
     title: "Create images",
-    description: "Turn ideas into visuals.",
+    description: "Turn your ideas into images.",
   },
-];
+  {
+    icon: WandSparkles,
+    title: "Edit images",
+    description: "Refine and transform your images.",
+  },
+] as const;
 
+/**
+ * Compact Milicsi AI welcome screen.
+ *
+ * Designed to fit above the chat composer
+ * without requiring welcome-area scrolling.
+ */
 export function ChatWelcome() {
   return (
     <section
       aria-labelledby="welcome-heading"
-      className="
-        mx-auto flex w-full max-w-3xl
-        flex-col items-center
-        px-4 py-5 text-center
-        sm:px-6
-        lg:min-h-0 lg:flex-1 lg:justify-center lg:py-2
-      "
+      className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col items-center justify-center px-4 py-2 text-center sm:px-6"
     >
-      {/* Brand icon */}
-      <div className="mb-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-navy sm:mb-5 sm:size-12">
-        <BrandLogo variant="icon" width={28} />
+      {/* Brand */}
+      <div className="mb-3 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-navy sm:size-10">
+        <BrandLogo variant="icon" width={24} />
       </div>
 
-      {/* Main heading */}
+      {/* Welcome heading */}
       <h1
         id="welcome-heading"
-        className="text-xl font-semibold tracking-tight text-foreground sm:text-3xl"
+        className="font-brand text-xl font-semibold tracking-tight text-foreground sm:text-2xl lg:text-3xl"
       >
         What can I help you with?
       </h1>
 
-      {/* Short description */}
-      <p className="mt-2 max-w-md text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-        Explore ideas, ask questions, and create with Milicsi AI.
+      <p className="mt-2 max-w-lg text-xs leading-5 text-muted-foreground sm:text-sm">
+        Ask questions, explore ideas, create and edit images with Milicsi AI.
       </p>
 
-      {/* Responsive capability cards */}
-      <div className="mt-5 grid w-full gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3 lg:mt-6">
+      {/* Compact capability cards */}
+      <div className="mt-5 grid w-full grid-cols-2 gap-2 sm:mt-6 sm:gap-3 lg:grid-cols-4">
         {capabilities.map((item) => {
           const Icon = item.icon;
 
           return (
             <div
               key={item.title}
-              className="
-                flex items-center gap-3 rounded-xl
-                border border-line bg-surface
-                p-3 text-left transition-colors
-                hover:border-brand-green
-                sm:block sm:p-4
-                lg:p-3
-              "
+              className="flex min-w-0 items-start gap-2.5 rounded-lg border border-border bg-surface p-3 text-left lg:flex-col"
             >
-              {/* Feature icon */}
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-foreground sm:mb-3">
-                <Icon size={19} aria-hidden="true" />
-              </div>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                <Icon className="size-4 text-foreground" aria-hidden="true" />
+              </span>
 
-              {/* Feature title */}
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-xs font-semibold text-foreground sm:text-sm">
                   {item.title}
                 </h2>
 
-                {/* Feature description */}
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">
                   {item.description}
                 </p>
               </div>

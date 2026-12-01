@@ -15,27 +15,33 @@ import { ChatWelcome } from "./chat-welcome";
 
 import type { ChatMessageData } from "../types/chat.types";
 
-// Define the data required by each conversation.
 interface ChatWorkspaceProps {
   chatId: string;
   initialMessages: UIMessage[];
 }
 
+/**
+ * Milicsi AI conversation workspace.
+ *
+ * - AI streaming and message rendering
+ * - Smart auto-scroll for conversations
+ * - No scrolling on the empty welcome screen
+ * - Retry and response regeneration
+ * - Fixed chat composer
+ */
 export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
-  // Manage navigation and server data refresh.
   const router = useRouter();
 
-  // Reference to the scrollable chat area.
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef(true);
 
-  // Create a transport for the current conversation.
+  // Create one transport per conversation.
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
         credentials: "same-origin",
 
-        // Send the conversation ID and latest message.
         prepareSendMessagesRequest: ({ messages }) => ({
           body: {
             id: chatId,
@@ -46,13 +52,12 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
     [chatId],
   );
 
-  // Manage conversation messages and AI streaming.
+  // Manage AI messages and streaming.
   const { messages, sendMessage, status, error, stop, regenerate } = useChat({
     id: chatId,
     messages: initialMessages,
     transport,
 
-    // Refresh conversation history after the AI response.
     onFinish: () => {
       router.refresh();
     },
@@ -62,7 +67,15 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
 
   const isBusy = status === "submitted" || status === "streaming";
 
-  // Convert AI SDK messages to our existing UI format.
+  const hasAssistantResponse = messages.some(
+    (message) =>
+      message.role === "assistant" &&
+      message.parts.some(
+        (part) => part.type === "text" && part.text.trim().length > 0,
+      ),
+  );
+
+  // Convert SDK messages to the existing UI format.
   const displayMessages: ChatMessageData[] = messages
     .filter(
       (message) => message.role === "user" || message.role === "assistant",
@@ -77,54 +90,71 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
     }))
     .filter((message) => message.content.length > 0);
 
-  // Keep the newest streamed text visible.
+  // Track whether the user is near the bottom.
+  function handleScroll() {
+    const container = scrollContainerRef.current;
+
+    if (!container || !hasMessages) return;
+
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+
+    shouldAutoScrollRef.current = distanceFromBottom < 100;
+  }
+
+  // Keep new messages visible without interrupting reading.
   useEffect(() => {
     const container = scrollContainerRef.current;
 
     if (!container || !hasMessages) return;
 
-    container.scrollTop = container.scrollHeight;
+    if (shouldAutoScrollRef.current) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [messages, hasMessages]);
 
-  // Submit a message to the authenticated AI API.
+  // Submit a new message.
   function handleSendMessage(content: string) {
-    if (isBusy || !content.trim()) return;
+    const text = content.trim();
 
-    void sendMessage({
-      text: content.trim(),
-    });
+    if (isBusy || !text) return;
+
+    shouldAutoScrollRef.current = true;
+
+    void sendMessage({ text });
   }
 
-  // Retry the most recent AI response.
+  // Retry the latest response.
   function handleRetry() {
     if (isBusy || !hasMessages) return;
+
+    shouldAutoScrollRef.current = true;
 
     void regenerate();
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      {/* Scrollable conversation area */}
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
+      {/* Conversation area */}
       <div
         ref={scrollContainerRef}
+        onScroll={handleScroll}
         className={`flex min-h-0 flex-1 flex-col overscroll-contain ${
-          hasMessages
-            ? "overflow-y-auto"
-            : "overflow-y-auto lg:overflow-y-hidden"
+          hasMessages ? "overflow-y-auto" : "overflow-hidden"
         }`}
       >
         {!hasMessages ? (
           <ChatWelcome />
         ) : (
           <>
-            {/* Render messages with streaming state */}
+            {/* Conversation messages */}
             <ChatMessageList
               messages={displayMessages}
               isResponding={status === "submitted"}
               isStreaming={status === "streaming"}
             />
 
-            {/* AI streaming status */}
+            {/* Streaming status */}
             {status === "streaming" && (
               <p
                 role="status"
@@ -134,7 +164,7 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
               </p>
             )}
 
-            {/* Safe error feedback */}
+            {/* Error feedback */}
             {error && (
               <div
                 role="alert"
@@ -150,15 +180,16 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
                   size="sm"
                   disabled={isBusy}
                   onClick={handleRetry}
+                  className="gap-2"
                 >
-                  <RotateCcw size={16} aria-hidden="true" />
+                  <RotateCcw className="size-4" aria-hidden="true" />
                   Retry response
                 </Button>
               </div>
             )}
 
-            {/* Regenerate the latest answer */}
-            {!error && status === "ready" && (
+            {/* Regenerate completed response */}
+            {!error && status === "ready" && hasAssistantResponse && (
               <div className="mx-auto w-full max-w-3xl px-4 pb-5 sm:px-6">
                 <Button
                   type="button"
@@ -167,7 +198,7 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
                   onClick={handleRetry}
                   className="gap-2 text-muted-foreground"
                 >
-                  <RotateCcw size={15} aria-hidden="true" />
+                  <RotateCcw className="size-4" aria-hidden="true" />
                   Regenerate response
                 </Button>
               </div>
@@ -176,7 +207,7 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
         )}
       </div>
 
-      {/* Fixed composer area */}
+      {/* Fixed chat composer */}
       <div className="shrink-0 bg-background px-3 pb-2 pt-2 sm:px-6 sm:pb-4 sm:pt-3">
         <ChatComposer
           onSendMessage={handleSendMessage}

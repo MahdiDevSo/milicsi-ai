@@ -96,10 +96,10 @@
 
 /* =========================================
    DARK THEME
+   Controlled by next-themes on the root element.
 ========================================= */
 
-[data-theme="dark"],
-.dark {
+:root.dark {
   /* 1. Backgrounds & Surfaces */
   --background: #0f1720;
   --foreground: #f8fafc;

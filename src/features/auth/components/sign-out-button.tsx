@@ -12,7 +12,7 @@ export function SignOutButton() {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
 
-  // Invalidate the current authentication session
+  // Invalidate the current authentication session.
   async function handleSignOut() {
     if (isPending) return;
 
@@ -27,7 +27,8 @@ export function SignOutButton() {
         return;
       }
 
-      router.replace("/sign-in");
+      // Return to the public landing page.
+      router.replace("/");
       router.refresh();
     } catch {
       setError("Unable to sign out. Please try again.");
@@ -54,6 +55,7 @@ export function SignOutButton() {
         className="gap-2"
       >
         <LogOut size={16} aria-hidden="true" />
+
         <span className="hidden sm:inline">
           {isPending ? "Signing out..." : "Sign out"}
         </span>

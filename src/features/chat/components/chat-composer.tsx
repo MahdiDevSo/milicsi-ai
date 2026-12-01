@@ -15,18 +15,24 @@ interface ChatComposerProps {
 
 const MAX_MESSAGE_LENGTH = 4000;
 
+/**
+ * Milicsi AI chat message composer.
+ *
+ * Supports message validation, keyboard shortcuts,
+ * AI generation control, and responsive layout.
+ */
 export function ChatComposer({
   onSendMessage,
   onStop,
   isBusy,
 }: ChatComposerProps) {
-  // Store the current message locally
+  // Store the current message locally.
   const [input, setInput] = useState("");
 
   const message = input.trim();
   const canSend = message.length > 0 && !isBusy;
 
-  // Validate and submit a new message
+  // Validate and submit a new message.
   function sendMessage() {
     if (!canSend) return;
 
@@ -34,13 +40,13 @@ export function ChatComposer({
     setInput("");
   }
 
-  // Handle form submission
+  // Handle form submission.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     sendMessage();
   }
 
-  // Enter sends; Shift + Enter adds a new line
+  // Enter sends; Shift + Enter adds a new line.
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (
       event.key === "Enter" &&
@@ -65,7 +71,7 @@ export function ChatComposer({
           onKeyDown={handleKeyDown}
           disabled={isBusy}
           rows={2}
-          className="max-h-32 min-h-12 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:border-transparent focus-visible:ring-0 sm:max-h-48 sm:min-h-16"
+          className="max-h-32 min-h-12 resize-none overflow-y-auto border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:border-transparent focus-visible:ring-0 sm:max-h-48 sm:min-h-16"
         />
 
         {/* Composer actions */}
