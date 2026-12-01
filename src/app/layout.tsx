@@ -1,42 +1,60 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { ReactNode } from "react";
+
+import { Geist, Geist_Mono } from "next/font/google";
+
+import { ThemeProvider } from "@/components/theme-provider";
+import { BRAND } from "@/lib/brand";
 
 import "./globals.css";
 
-// Load and optimize the application font
-const geist = Geist({
+// Application typography managed by Next.js.
+const geistSans = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",
   display: "swap",
 });
 
-// Application metadata
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+// Global application metadata.
 export const metadata: Metadata = {
+  applicationName: BRAND.name,
+
   title: {
-    default: "Milicsi AI",
-    template: "%s | Milicsi AI",
+    default: BRAND.name,
+    template: `%s | ${BRAND.name}`,
   },
 
-  description:
-    "Milicsi AI is your intelligent workspace for AI chat, image creation, image editing, and document research.",
-
-  applicationName: "Milicsi AI",
-
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-  },
+  description: BRAND.description,
 };
 
-// Global layout shared by all routes
+// Global layout shared by all application routes.
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={geist.variable}>
-      <body className="font-sans antialiased">{children}</body>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <body className="font-sans antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
