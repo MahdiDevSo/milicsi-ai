@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, LayoutDashboard, UserRound } from "lucide-react";
+
+import {
+  ArrowLeft,
+  LayoutDashboard,
+  Palette,
+  SlidersHorizontal,
+  UserRound,
+} from "lucide-react";
 
 const navigation = [
   {
@@ -15,8 +22,23 @@ const navigation = [
     href: "/settings/profile",
     icon: UserRound,
   },
+  {
+    label: "Appearance",
+    href: "/settings/appearance",
+    icon: Palette,
+  },
+  {
+    label: "AI Preferences",
+    href: "/settings/preferences",
+    icon: SlidersHorizontal,
+  },
 ] as const;
 
+/**
+ * Official Milicsi AI settings navigation.
+ *
+ * Responsive and accessible.
+ */
 export function SettingsNavigation() {
   const pathname = usePathname();
 
