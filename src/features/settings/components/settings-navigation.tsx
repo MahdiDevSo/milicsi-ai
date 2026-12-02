@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   LayoutDashboard,
   Palette,
+  ShieldCheck,
   SlidersHorizontal,
   UserRound,
 } from "lucide-react";
@@ -31,6 +32,11 @@ const navigation = [
     label: "AI Preferences",
     href: "/settings/preferences",
     icon: SlidersHorizontal,
+  },
+  {
+    label: "Security",
+    href: "/settings/security",
+    icon: ShieldCheck,
   },
 ] as const;
 

@@ -44,4 +44,12 @@ export const auth = betterAuth({
       disableImplicitLinking: true,
     },
   },
+
+  // Account deletion remains disabled until
+  // domain data-cleanup safeguards are implemented.
+  user: {
+    deleteUser: {
+      enabled: false,
+    },
+  },
 });
