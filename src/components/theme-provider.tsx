@@ -13,5 +13,16 @@ export function ThemeProvider({
   children,
   ...props
 }: ComponentProps<typeof NextThemesProvider>) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+  return (
+    <NextThemesProvider
+      {...props}
+      scriptProps={
+        typeof window === "undefined"
+          ? props.scriptProps
+          : { ...props.scriptProps, type: "application/json" }
+      }
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }
