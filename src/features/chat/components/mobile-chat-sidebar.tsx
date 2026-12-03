@@ -1,92 +1,105 @@
 "use client";
 
-import Link from "next/link";
 import { Menu } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
-import { Button } from "@/components/ui/button";
+
+import {
+  UserProfileMenu,
+  type AppUser,
+} from "@/components/layout/user-profile-menu";
 
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 
 import { SidebarNavigation } from "./sidebar-navigation";
 
-// Define the mobile sidebar props
+interface ConversationSummary {
+  id: string;
+  title: string;
+}
+
 interface MobileChatSidebarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onNewChat: () => void;
-  conversations: {
-    id: string;
-    title: string;
-  }[];
+  conversations: ConversationSummary[];
   activeChatId?: string;
+  onNewChat: () => void;
+  user: AppUser;
 }
 
 export function MobileChatSidebar({
   open,
   onOpenChange,
-  onNewChat,
   conversations,
   activeChatId,
+  onNewChat,
+  user,
 }: MobileChatSidebarProps) {
+  function handleNavigate() {
+    onOpenChange(false);
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      {/* Mobile menu trigger using Base UI render */}
       <SheetTrigger
         render={
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
             aria-label="Open navigation menu"
-            className="lg:hidden"
+            className="
+              flex size-10 shrink-0 items-center
+              justify-center rounded-lg
+              text-muted-foreground
+              transition-colors duration-150
+              hover:bg-surface-muted
+              hover:text-foreground
+              focus-visible:outline-2
+              focus-visible:outline-offset-2
+              focus-visible:outline-ring
+              lg:hidden
+            "
           />
         }
       >
-        <Menu size={21} aria-hidden="true" />
+        <Menu className="size-5" aria-hidden="true" />
       </SheetTrigger>
 
-      {/* Mobile sidebar panel */}
       <SheetContent
         side="left"
-        className="flex w-72 flex-col gap-0 bg-surface p-0 sm:max-w-72"
+        className="
+          flex h-dvh w-[min(320px,calc(100vw-2rem))]
+          max-w-none flex-col gap-0
+          overflow-hidden border-r border-line
+          bg-surface p-0
+        "
       >
-        <SheetHeader className="border-b border-line px-4 py-5 text-left">
-          {/* Accessible Sheet title */}
-          <SheetTitle>
-            <Link
-              href="/"
-              aria-label="Milicsi AI home"
-              onClick={() => onOpenChange(false)}
-              className="flex items-center gap-3"
-            >
-              <BrandLogo variant="horizontal" width={155} />
-            </Link>
-          </SheetTitle>
+        {/* Accessible dialog title */}
+        <SheetTitle className="sr-only">Milicsi AI Navigation</SheetTitle>
 
-          <SheetDescription className="text-xs">
-            Your intelligent workspace
-          </SheetDescription>
-        </SheetHeader>
+        {/* Fixed brand */}
+        <div className="flex h-16 shrink-0 items-center border-b border-line px-5 pr-14">
+          <BrandLogo variant="horizontal" width={150} />
+        </div>
 
-        {/* Shared navigation with saved conversations */}
-        <SidebarNavigation
-          conversations={conversations}
-          activeChatId={activeChatId}
-          onNewChat={onNewChat}
-          onNavigate={() => onOpenChange(false)}
-        />
+        {/* Scrollable navigation */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <SidebarNavigation
+            collapsed={false}
+            conversations={conversations}
+            activeChatId={activeChatId}
+            onNewChat={onNewChat}
+            onNavigate={handleNavigate}
+          />
+        </div>
 
-        {/* Mobile footer */}
-        <div className="border-t border-line p-4">
-          <p className="text-xs text-muted-foreground">Milicsi AI Workspace</p>
+        {/* Fixed bottom user profile */}
+        <div className="shrink-0 border-t border-line bg-surface p-3">
+          <UserProfileMenu user={user} />
         </div>
       </SheetContent>
     </Sheet>

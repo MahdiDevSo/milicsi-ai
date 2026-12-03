@@ -1,18 +1,23 @@
 import type { ReactNode } from "react";
 
+import { desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { db } from "@/db";
+import { conversations } from "@/db/chat-schema";
+
 import { auth } from "@/lib/auth";
 
-/**
- * Shared authentication boundary for protected pages.
- */
+import { GlobalAppShell } from "@/components/layout/global-app-shell";
+
+interface ProtectedLayoutProps {
+  children: ReactNode;
+}
+
 export default async function ProtectedLayout({
   children,
-}: Readonly<{
-  children: ReactNode;
-}>) {
+}: Readonly<ProtectedLayoutProps>) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -21,5 +26,25 @@ export default async function ProtectedLayout({
     redirect("/sign-in");
   }
 
-  return <>{children}</>;
+  const userConversations = await db
+    .select({
+      id: conversations.id,
+      title: conversations.title,
+    })
+    .from(conversations)
+    .where(eq(conversations.userId, session.user.id))
+    .orderBy(desc(conversations.updatedAt));
+
+  return (
+    <GlobalAppShell
+      conversations={userConversations}
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        image: session.user.image ?? null,
+      }}
+    >
+      {children}
+    </GlobalAppShell>
+  );
 }

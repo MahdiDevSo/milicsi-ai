@@ -1,127 +1,105 @@
-import Link from "next/link";
+"use client";
+
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
-import { Button } from "@/components/ui/button";
 
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  UserProfileMenu,
+  type AppUser,
+} from "@/components/layout/user-profile-menu";
 
 import { SidebarNavigation } from "./sidebar-navigation";
 
-// Define the desktop sidebar props
+interface ConversationSummary {
+  id: string;
+  title: string;
+}
+
 interface ChatSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
-  onNewChat: () => void;
-  conversations: {
-    id: string;
-    title: string;
-  }[];
+  conversations: ConversationSummary[];
   activeChatId?: string;
+  onNewChat: () => void;
+  user: AppUser;
 }
 
 export function ChatSidebar({
   collapsed,
   onToggle,
-  onNewChat,
   conversations,
   activeChatId,
+  onNewChat,
+  user,
 }: ChatSidebarProps) {
   return (
     <aside
-      id="desktop-chat-sidebar"
-      aria-label="Chat sidebar"
+      aria-label="Main application sidebar"
       className={`
-        hidden h-full shrink-0 flex-col
-        border-r border-line bg-surface
+        hidden h-dvh min-h-0 shrink-0
+        flex-col overflow-hidden
+        border-r border-line
+        bg-surface
         transition-[width] duration-200
+        ease-out motion-reduce:transition-none
         lg:flex
-        ${collapsed ? "w-20" : "w-72"}
+        ${collapsed ? "w-[76px]" : "w-[264px]"}
       `}
     >
-      {/* Sidebar brand header */}
-      <div className="flex h-18 shrink-0 items-center justify-between gap-2 px-4">
-        <Link
-          href="/"
-          aria-label="Milicsi AI home"
-          className="flex min-w-0 items-center gap-3"
-        >
-          <BrandLogo variant={collapsed ? "icon" : "horizontal"} width={155} />
-        </Link>
-
-        {/* Collapse button */}
+      {/* Fixed brand header */}
+      <div
+        className={`
+          flex h-[72px] shrink-0 items-center
+          border-b border-line px-3
+          ${collapsed ? "justify-center" : "justify-between gap-2"}
+        `}
+      >
         {!collapsed && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Collapse sidebar"
-            aria-controls="desktop-chat-sidebar"
-            aria-expanded={!collapsed}
-            onClick={onToggle}
-          >
-            <PanelLeftClose size={19} aria-hidden="true" />
-          </Button>
+          <div className="flex min-w-0 flex-1 items-center">
+            <BrandLogo variant="horizontal" width={148} />
+          </div>
         )}
+
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className="
+            flex size-10 shrink-0 items-center
+            justify-center rounded-lg
+            text-muted-foreground
+            transition-colors duration-150
+            hover:bg-surface-muted
+            hover:text-foreground
+            focus-visible:outline-2
+            focus-visible:outline-offset-2
+            focus-visible:outline-ring
+          "
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="size-[19px]" aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="size-[19px]" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Expand button using Base UI render */}
-      {collapsed && (
-        <div className="px-3 pb-2">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Expand sidebar"
-                  aria-controls="desktop-chat-sidebar"
-                  aria-expanded={!collapsed}
-                  className="w-full"
-                  onClick={onToggle}
-                />
-              }
-            >
-              <PanelLeftOpen size={19} aria-hidden="true" />
-            </TooltipTrigger>
+      {/* Independent navigation scrolling */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <SidebarNavigation
+          collapsed={collapsed}
+          conversations={conversations}
+          activeChatId={activeChatId}
+          onNewChat={onNewChat}
+        />
+      </div>
 
-            <TooltipContent side="right">Expand sidebar</TooltipContent>
-          </Tooltip>
-        </div>
-      )}
-
-      {/* Shared navigation with saved conversations */}
-      <SidebarNavigation
-        collapsed={collapsed}
-        conversations={conversations}
-        activeChatId={activeChatId}
-        onNewChat={onNewChat}
-      />
-
-      {/* Sidebar footer */}
-      <div className="border-t border-line p-3">
-        <div
-          className={`flex items-center rounded-lg px-2 py-2 ${
-            collapsed ? "justify-center" : "gap-3"
-          }`}
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-sm font-bold text-brand-navy">
-            M
-          </span>
-
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground">Milicsi AI</p>
-
-              <p className="text-xs text-muted-foreground">Workspace preview</p>
-            </div>
-          )}
-        </div>
+      {/* Fixed bottom user profile */}
+      <div className="shrink-0 border-t border-line bg-surface p-3">
+        <UserProfileMenu user={user} collapsed={collapsed} />
       </div>
     </aside>
   );
