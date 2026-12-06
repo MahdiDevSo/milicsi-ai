@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const guestState = {
-  cookies: [],
-  origins: [],
-};
+const AUTH_STATE = "playwright/.auth/user.json";
 
 test.describe("Milicsi AI Settings Guest Security", () => {
   test.use({
-    storageState: guestState,
+    storageState: {
+      cookies: [],
+      origins: [],
+    },
   });
 
   for (const route of [
@@ -26,30 +26,14 @@ test.describe("Milicsi AI Settings Guest Security", () => {
 });
 
 test.describe("Milicsi AI Authenticated Settings", () => {
-  test.skip(
-    !process.env.E2E_USER_EMAIL || !process.env.E2E_USER_PASSWORD,
-    "Dedicated E2E test account is required.",
-  );
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/sign-in");
-
-    await page.getByLabel("Email address").fill(process.env.E2E_USER_EMAIL!);
-
-    await page.getByLabel("Password").fill(process.env.E2E_USER_PASSWORD!);
-
-    await page
-      .getByRole("button", {
-        name: "Sign in",
-        exact: true,
-      })
-      .click();
-
-    await expect(page).toHaveURL(/\/chat(?:[/?#]|$)/);
+  test.use({
+    storageState: AUTH_STATE,
   });
 
   test("opens settings dashboard", async ({ page }) => {
     await page.goto("/settings");
+
+    await expect(page).toHaveURL(/\/settings(?:[/?#]|$)/);
 
     await expect(
       page.getByRole("heading", {
@@ -70,6 +54,7 @@ test.describe("Milicsi AI Authenticated Settings", () => {
     await expect(
       page.getByRole("heading", {
         name: "Profile",
+        exact: true,
       }),
     ).toBeVisible();
 
@@ -98,7 +83,7 @@ test.describe("Milicsi AI Authenticated Settings", () => {
     for (const theme of ["Light", "Dark", "System"]) {
       await expect(
         page.getByRole("radio", {
-          name: new RegExp(`^${theme}`),
+          name: new RegExp(`^${theme}`, "i"),
         }),
       ).toBeVisible();
     }
@@ -119,23 +104,17 @@ test.describe("Milicsi AI Authenticated Settings", () => {
   test("opens security settings", async ({ page }) => {
     await page.goto("/settings/security");
 
-    await expect(
-      page.getByRole("heading", {
-        name: "Account Security",
-      }),
-    ).toBeVisible();
-
-    await expect(
-      page.getByRole("heading", {
-        name: "Connected Accounts",
-      }),
-    ).toBeVisible();
-
-    await expect(
-      page.getByRole("heading", {
-        name: "Active Sessions",
-      }),
-    ).toBeVisible();
+    for (const heading of [
+      "Account Security",
+      "Connected Accounts",
+      "Active Sessions",
+    ]) {
+      await expect(
+        page.getByRole("heading", {
+          name: heading,
+        }),
+      ).toBeVisible();
+    }
   });
 
   test("supports mobile settings navigation", async ({ page }) => {

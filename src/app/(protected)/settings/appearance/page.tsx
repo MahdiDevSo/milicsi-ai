@@ -14,16 +14,28 @@ export default async function AppearancePage() {
   const preferences = await getUserPreferences(user.id);
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h2 className="text-xl font-semibold text-foreground">Appearance</h2>
+    <div className="mx-auto w-full max-w-4xl space-y-8 pb-8 sm:space-y-10">
+      {/* Page header */}
+      <header className="space-y-3">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+            Personalization
+          </p>
 
-        <p className="mt-2 text-sm text-muted-foreground">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
+            Appearance
+          </h2>
+        </div>
+
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Customize the look of your Milicsi AI workspace.
         </p>
       </header>
 
-      <AppearanceForm initialTheme={preferences.theme} />
+      {/* Existing appearance preferences */}
+      <section aria-label="Appearance preferences" className="min-w-0">
+        <AppearanceForm initialTheme={preferences.theme} />
+      </section>
     </div>
   );
 }

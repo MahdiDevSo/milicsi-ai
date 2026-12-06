@@ -13,6 +13,9 @@ import { auth } from "@/lib/auth";
 export async function requireSettingsSession() {
   const session = await auth.api.getSession({
     headers: await headers(),
+    query: {
+      disableCookieCache: true,
+    },
   });
 
   if (!session) {

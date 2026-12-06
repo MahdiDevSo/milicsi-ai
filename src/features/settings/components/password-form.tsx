@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { LockKeyhole } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -69,97 +70,122 @@ export function PasswordForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6"
+      className="overflow-hidden rounded-2xl border border-border bg-surface"
     >
-      <div>
-        <h3 className="text-base font-semibold text-foreground">
-          Change Password
-        </h3>
+      <div className="space-y-6 p-5 sm:p-7">
+        <header className="flex items-start gap-4">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+            <LockKeyhole
+              className="size-5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
 
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Update your password to keep your account secure. Other sessions will
-          be signed out.
-        </p>
+          <div className="min-w-0 space-y-1.5">
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              Change Password
+            </h3>
+
+            <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+              Update your password to keep your account secure. Other sessions
+              will be signed out.
+            </p>
+          </div>
+        </header>
+
+        <div className="grid gap-5">
+          <div className="space-y-2">
+            <label
+              htmlFor="current-password"
+              className="block text-sm font-medium text-foreground"
+            >
+              Current password
+            </label>
+
+            <input
+              id="current-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              disabled={isPending}
+              className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm text-foreground shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60"
+            />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label
+                htmlFor="new-password"
+                className="block text-sm font-medium text-foreground"
+              >
+                New password
+              </label>
+
+              <input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                required
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                disabled={isPending}
+                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm text-foreground shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="confirm-password"
+                className="block text-sm font-medium text-foreground"
+              >
+                Confirm new password
+              </label>
+
+              <input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                required
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                disabled={isPending}
+                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm text-foreground shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+
+        {success && (
+          <p
+            role="status"
+            className="rounded-lg border border-brand-green/25 bg-brand-green/10 px-3.5 py-3 text-sm text-foreground"
+          >
+            {success}
+          </p>
+        )}
       </div>
 
-      <div className="space-y-2">
-        <label
-          htmlFor="current-password"
-          className="text-sm font-medium text-foreground"
-        >
-          Current password
-        </label>
-
-        <input
-          id="current-password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={currentPassword}
-          onChange={(event) => setCurrentPassword(event.target.value)}
+      <div className="flex justify-end border-t border-border bg-surface-muted/40 px-5 py-4 sm:px-7">
+        <Button
+          type="submit"
           disabled={isPending}
-          className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label
-          htmlFor="new-password"
-          className="text-sm font-medium text-foreground"
+          className="min-h-10 rounded-lg px-5"
         >
-          New password
-        </label>
-
-        <input
-          id="new-password"
-          type="password"
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
-          required
-          value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
-          disabled={isPending}
-          className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label
-          htmlFor="confirm-password"
-          className="text-sm font-medium text-foreground"
-        >
-          Confirm new password
-        </label>
-
-        <input
-          id="confirm-password"
-          type="password"
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
-          required
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          disabled={isPending}
-          className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
-      {success && (
-        <p role="status" className="text-sm text-foreground">
-          {success}
-        </p>
-      )}
-
-      <div className="flex justify-end border-t border-border pt-5">
-        <Button type="submit" disabled={isPending}>
           {isPending ? "Updating..." : "Update Password"}
         </Button>
       </div>

@@ -26,6 +26,11 @@ export default async function ProtectedLayout({
     redirect("/sign-in");
   }
 
+  // Temporary diagnostic: remove after verification.
+  if (process.env.NODE_ENV === "development") {
+    console.log("Profile image available:", Boolean(session.user.image));
+  }
+
   const userConversations = await db
     .select({
       id: conversations.id,

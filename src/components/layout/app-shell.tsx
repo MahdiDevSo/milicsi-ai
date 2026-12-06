@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { usePathname } from "next/navigation";
 
@@ -21,12 +21,15 @@ export function AppShell({ children, renderNavigation }: AppShellProps) {
   const pathname = usePathname();
 
   const [collapsed, setCollapsed] = useState(false);
+
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [previousPathname, setPreviousPathname] = useState(pathname);
 
   // Close mobile navigation after route changes.
-  useEffect(() => {
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   function closeMobileNavigation() {
     setMobileOpen(false);

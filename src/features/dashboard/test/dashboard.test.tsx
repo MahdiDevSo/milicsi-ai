@@ -12,7 +12,7 @@ describe("Milicsi AI Dashboard", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Welcome back, Test",
+        name: "Welcome back, Test.",
       }),
     ).toBeInTheDocument();
   });

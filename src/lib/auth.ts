@@ -15,21 +15,21 @@ if (!googleClientId || !googleClientSecret) {
 }
 
 export const auth = betterAuth({
-  // Existing PostgreSQL database adapter
+  // Existing PostgreSQL database adapter.
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
   }),
 
-  // Set the canonical application URL.
+  // Canonical application URL.
   baseURL: process.env.BETTER_AUTH_URL,
 
-  // Keep existing email/password authentication.
+  // Preserve email/password authentication.
   emailAndPassword: {
     enabled: true,
   },
 
-  // Add Google OAuth.
+  // Google OAuth.
   socialProviders: {
     google: {
       clientId: googleClientId,
@@ -37,16 +37,18 @@ export const auth = betterAuth({
     },
   },
 
-  // Require users to explicitly link another provider
-  // when an account already exists with the same email.
+  // Require explicit account linking.
   account: {
     accountLinking: {
       disableImplicitLinking: true,
+
+      // Copy Google profile information when
+      // an account is explicitly linked.
+      updateUserInfoOnLink: true,
     },
   },
 
-  // Account deletion remains disabled until
-  // domain data-cleanup safeguards are implemented.
+  // Preserve account deletion safeguards.
   user: {
     deleteUser: {
       enabled: false,

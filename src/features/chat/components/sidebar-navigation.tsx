@@ -94,6 +94,32 @@ function navigationClasses(active: boolean, collapsed: boolean) {
 }
 
 /**
+ * Keep unique conversation IDs as stable React keys.
+ *
+ * Duplicate or empty IDs receive a temporary
+ * rendering key based on their list position.
+ *
+ * This protects rendering but does not repair
+ * invalid conversation IDs in persistent data.
+ */
+function getConversationKeys(
+  conversations: SidebarNavigationProps["conversations"],
+): string[] {
+  const seen = new Set<string>();
+
+  return conversations.map((chat, index) => {
+    const id = chat.id.trim();
+
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      return `conversation-id:${id}`;
+    }
+
+    return `conversation-fallback:${index}`;
+  });
+}
+
+/**
  * Shared Milicsi AI sidebar navigation.
  *
  * - Fixed New Chat action
@@ -125,6 +151,9 @@ export function SidebarNavigation({
   const currentChatId = pathname.startsWith("/chat/")
     ? pathname.slice("/chat/".length)
     : undefined;
+
+  // Keep React list keys unique without modifying data.
+  const conversationKeys = getConversationKeys(conversations);
 
   function toggleSection(section: SectionKey) {
     setExpandedSections((previous) => ({
@@ -300,14 +329,14 @@ export function SidebarNavigation({
               )
             ) : (
               <ul className="space-y-1">
-                {conversations.map((chat) => {
+                {conversations.map((chat, index) => {
                   const isActive =
                     activeChatId === chat.id ||
                     currentChatId === encodeURIComponent(chat.id);
 
                   return (
                     <li
-                      key={chat.id}
+                      key={conversationKeys[index]}
                       className={`
                         group relative flex min-w-0
                         items-center rounded-lg

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -10,6 +16,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { type AppUser } from "@/components/layout/user-profile-menu";
 
 import { ChatSidebar } from "@/features/chat/components/chat-sidebar";
@@ -27,6 +34,19 @@ interface GlobalAppShellProps {
 }
 
 type ThemeMode = "system" | "light" | "dark";
+
+// Provide a hydration-safe client snapshot.
+function subscribeToHydration() {
+  return () => {};
+}
+
+function getClientSnapshot() {
+  return true;
+}
+
+function getServerSnapshot() {
+  return false;
+}
 
 function isConversationSummary(value: unknown): value is ConversationSummary {
   if (typeof value !== "object" || value === null) {
@@ -105,19 +125,27 @@ export function GlobalAppShell({
 
   const { theme, setTheme } = useTheme();
 
-  const [mounted, setMounted] = useState(false);
+  // Avoid theme hydration mismatches.
+  const mounted = useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+
   const [conversations, setConversations] =
     useState<ConversationSummary[]>(initialConversations);
 
-  // Avoid theme hydration mismatches.
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Close mobile sidebar after navigation.
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
+    setMobileOpen(false);
+  }
 
   const isChatRoute = pathname === "/chat" || pathname.startsWith("/chat/");
 
@@ -141,32 +169,33 @@ export function GlobalAppShell({
   }
 
   // Fetch saved conversation summaries.
-  const refreshConversations = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const response = await fetch("/api/conversations", {
-        method: "GET",
-        cache: "no-store",
-        signal,
+  const refreshConversations = useCallback((signal?: AbortSignal) => {
+    return fetch("/api/conversations", {
+      method: "GET",
+      cache: "no-store",
+      signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          return null;
+        }
+
+        const data: unknown = await response.json();
+
+        return parseConversationList(data);
+      })
+      .then((nextConversations) => {
+        if (nextConversations && !signal?.aborted) {
+          setConversations(nextConversations);
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+
+        console.error("Unable to refresh conversations.");
       });
-
-      if (!response.ok) {
-        return;
-      }
-
-      const data: unknown = await response.json();
-
-      const nextConversations = parseConversationList(data);
-
-      if (nextConversations && !signal?.aborted) {
-        setConversations(nextConversations);
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
-        return;
-      }
-
-      console.error("Unable to refresh conversations.");
-    }
   }, []);
 
   // Refresh conversations after route changes.
@@ -198,11 +227,6 @@ export function GlobalAppShell({
       );
     };
   }, [refreshConversations]);
-
-  // Close mobile sidebar after navigation.
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   // Preserve the existing New Chat API.
   async function handleNewChat() {
@@ -272,7 +296,7 @@ export function GlobalAppShell({
               </div>
             </div>
 
-            {/* Theme and user name */}
+            {/* Theme and user profile */}
             <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
               <Button
                 type="button"
@@ -304,12 +328,21 @@ export function GlobalAppShell({
                 className="hidden h-6 w-px bg-border sm:block"
               />
 
-              <span
-                title={user.name}
-                className="max-w-28 truncate text-sm font-medium text-foreground sm:max-w-40"
-              >
-                {user.name}
-              </span>
+              {/* Profile avatar and user name */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                <UserAvatar
+                  key={user.image ?? "initials"}
+                  name={user.name}
+                  image={user.image}
+                />
+
+                <span
+                  title={user.name}
+                  className="hidden max-w-28 truncate text-sm font-medium text-foreground sm:block sm:max-w-40"
+                >
+                  {user.name}
+                </span>
+              </div>
             </div>
           </header>
 

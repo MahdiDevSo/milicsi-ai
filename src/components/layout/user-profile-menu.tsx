@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 
 import { ChevronsUpDown, Settings2, UserRound } from "lucide-react";
 
+import { UserAvatar } from "@/components/layout/user-avatar";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,31 +25,6 @@ export interface AppUser {
 interface UserProfileMenuProps {
   user: AppUser;
   collapsed?: boolean;
-}
-
-function UserAvatar({ name }: { name: string }) {
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0))
-    .join("")
-    .toUpperCase();
-
-  return (
-    <span
-      aria-hidden="true"
-      className="
-        flex size-9 shrink-0 items-center
-        justify-center rounded-full
-        border border-border bg-surface-muted
-        text-xs font-semibold tracking-wide
-        text-foreground
-      "
-    >
-      {initials || <UserRound className="size-4" />}
-    </span>
-  );
 }
 
 const linkClasses = `
@@ -93,7 +70,11 @@ export function UserProfileMenu({
           />
         }
       >
-        <UserAvatar name={user.name} />
+        <UserAvatar
+          key={user.image ?? "initials"}
+          name={user.name}
+          image={user.image}
+        />
 
         {!collapsed && (
           <>
@@ -125,14 +106,22 @@ export function UserProfileMenu({
           bg-surface p-1.5 shadow-lg
         "
       >
-        <div className="px-3 py-3">
-          <p className="truncate text-sm font-semibold text-foreground">
-            {user.name}
-          </p>
+        <div className="flex items-center gap-3 px-3 py-3">
+          <UserAvatar
+            key={user.image ?? "initials"}
+            name={user.name}
+            image={user.image}
+          />
 
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {user.email}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground">
+              {user.name}
+            </p>
+
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+              {user.email}
+            </p>
+          </div>
         </div>
 
         <div className="my-1 border-t border-border" />

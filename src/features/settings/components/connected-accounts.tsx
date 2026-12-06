@@ -118,94 +118,119 @@ export function ConnectedAccounts({
   const hasGoogle = accounts.some((account) => account.providerId === "google");
 
   return (
-    <section className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
-      <header>
-        <h3 className="text-base font-semibold text-foreground">
+    <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <header className="space-y-1.5 px-5 pt-5 pb-5 sm:px-7 sm:pt-7">
+        <h3 className="text-base font-semibold tracking-tight text-foreground">
           Connected Accounts
         </h3>
 
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Manage the sign-in methods associated with your account.
         </p>
       </header>
 
-      {isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading connected accounts...
-        </p>
-      ) : (
-        <div className="divide-y divide-border">
-          {accounts.map((account) => {
-            const label =
-              account.providerId === "credential"
-                ? "Email & Password"
-                : account.providerId === "google"
-                  ? "Google"
-                  : account.providerId;
+      <div className="px-5 pb-5 sm:px-7">
+        {isLoading ? (
+          <p
+            role="status"
+            className="border-t border-border py-5 text-sm text-muted-foreground"
+          >
+            Loading connected accounts...
+          </p>
+        ) : (
+          <div className="divide-y divide-border border-t border-border">
+            {accounts.map((account) => {
+              const label =
+                account.providerId === "credential"
+                  ? "Email & Password"
+                  : account.providerId === "google"
+                    ? "Google"
+                    : account.providerId;
 
-            const canUnlink =
-              accounts.length > 1 && account.providerId !== "credential";
+              const canUnlink =
+                accounts.length > 1 && account.providerId !== "credential";
 
-            return (
-              <div
-                key={account.id}
-                className="flex items-center justify-between gap-3 py-4"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <Link2
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+              return (
+                <div
+                  key={account.id}
+                  className="flex flex-wrap items-center justify-between gap-4 py-4"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted">
+                      <Link2
+                        className="size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </span>
 
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {label}
-                    </p>
+                    <div className="min-w-0 space-y-1">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {label}
+                      </p>
 
-                    <p className="text-xs text-muted-foreground">Connected</p>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="size-1.5 rounded-full bg-brand-green"
+                          aria-hidden="true"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Connected
+                        </p>
+                      </div>
+                    </div>
                   </div>
+
+                  {canUnlink && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => void handleUnlink(account)}
+                      className="min-h-9 rounded-lg"
+                    >
+                      <Unlink2 className="size-3.5" aria-hidden="true" />
+                      Disconnect
+                    </Button>
+                  )}
                 </div>
+              );
+            })}
+          </div>
+        )}
 
-                {canUnlink && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isPending}
-                    onClick={() => void handleUnlink(account)}
-                  >
-                    <Unlink2 className="size-4" aria-hidden="true" />
-                    Disconnect
-                  </Button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+        {!isLoading && !hasGoogle && (
+          <div className="border-t border-border pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending || accounts.length === 0}
+              onClick={() => void handleLinkGoogle()}
+              className="min-h-10 rounded-lg"
+            >
+              Connect Google
+            </Button>
+          </div>
+        )}
 
-      {!isLoading && !hasGoogle && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isPending || accounts.length === 0}
-          onClick={() => void handleLinkGoogle()}
-        >
-          Connect Google
-        </Button>
-      )}
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
 
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
-      {success && (
-        <p role="status" className="text-sm text-foreground">
-          {success}
-        </p>
-      )}
+        {success && (
+          <p
+            role="status"
+            className="mt-4 rounded-lg border border-brand-green/25 bg-brand-green/10 px-3.5 py-3 text-sm text-foreground"
+          >
+            {success}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

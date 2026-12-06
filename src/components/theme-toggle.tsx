@@ -1,9 +1,22 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
+
+function subscribe() {
+  return () => {};
+}
+
+function getClientSnapshot() {
+  return true;
+}
+
+function getServerSnapshot() {
+  return false;
+}
 
 /**
  * Shared global theme toggle.
@@ -12,6 +25,12 @@ import { Button } from "@/components/ui/button";
  */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+
+  const mounted = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   function toggleTheme() {
     if (theme === "system") {
@@ -31,9 +50,12 @@ export function ThemeToggle() {
       aria-label="Toggle color theme"
       title="Switch between System, Light and Dark"
       onClick={toggleTheme}
+      disabled={!mounted}
       className="size-10 shrink-0 rounded-lg"
     >
-      {theme === "light" ? (
+      {!mounted ? (
+        <Monitor className="size-4" aria-hidden="true" />
+      ) : theme === "light" ? (
         <Sun className="size-4" aria-hidden="true" />
       ) : theme === "dark" ? (
         <Moon className="size-4" aria-hidden="true" />

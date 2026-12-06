@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Globe2, Menu } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
 
@@ -56,8 +57,7 @@ export function MobileChatSidebar({
               justify-center rounded-lg
               text-muted-foreground
               transition-colors duration-150
-              hover:bg-surface-muted
-              hover:text-foreground
+              hover:bg-surface-muted hover:text-foreground
               focus-visible:outline-2
               focus-visible:outline-offset-2
               focus-visible:outline-ring
@@ -81,12 +81,24 @@ export function MobileChatSidebar({
         {/* Accessible dialog title */}
         <SheetTitle className="sr-only">Milicsi AI Navigation</SheetTitle>
 
-        {/* Fixed brand */}
+        {/* Brand header */}
         <div className="flex h-16 shrink-0 items-center border-b border-line px-5 pr-14">
-          <BrandLogo variant="horizontal" width={150} />
+          <Link
+            href="/chat"
+            onClick={handleNavigate}
+            aria-label="Milicsi AI, go to Chat"
+            className="
+              inline-flex min-w-0 items-center rounded-lg
+              focus-visible:outline-2
+              focus-visible:outline-offset-2
+              focus-visible:outline-ring
+            "
+          >
+            <BrandLogo variant="horizontal" width={150} />
+          </Link>
         </div>
 
-        {/* Scrollable navigation */}
+        {/* Independent navigation scrolling */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <SidebarNavigation
             collapsed={false}
@@ -97,8 +109,40 @@ export function MobileChatSidebar({
           />
         </div>
 
-        {/* Fixed bottom user profile */}
-        <div className="shrink-0 border-t border-line bg-surface p-3">
+        {/* Bottom navigation */}
+        <div className="shrink-0 border-t border-line bg-surface px-3 pt-3">
+          <Link
+            href="/"
+            onClick={handleNavigate}
+            aria-label="Back to Website"
+            className="
+              group flex min-h-11 items-center gap-3
+              rounded-lg px-3 text-sm font-medium
+              text-muted-foreground
+              transition-colors duration-150
+              hover:bg-surface-muted hover:text-foreground
+              focus-visible:outline-2
+              focus-visible:outline-offset-2
+              focus-visible:outline-ring
+            "
+          >
+            <Globe2 className="size-[18px] shrink-0" aria-hidden="true" />
+
+            <span className="min-w-0 flex-1 truncate">Back to Website</span>
+
+            <ArrowUpRight
+              className="
+                size-3.5 shrink-0 opacity-40
+                transition-opacity duration-150
+                group-hover:opacity-100
+              "
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+
+        {/* User profile */}
+        <div className="shrink-0 bg-surface p-3">
           <UserProfileMenu user={user} />
         </div>
       </SheetContent>
