@@ -1,24 +1,64 @@
-import { expect, test } from "@playwright/test";
+import { createHash } from "node:crypto";
+
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const PHOTO_API = "/api/settings/profile/photo";
 const IMAGE_API = `${PHOTO_API}/image`;
+
+/**
+ * Capture the current private profile photo.
+ *
+ * Supports users with or without an existing photo.
+ * Never modifies or deletes stored images.
+ */
+async function getPhotoSnapshot(request: APIRequestContext) {
+  const response = await request.get(IMAGE_API, {
+    headers: {
+      "Cache-Control": "no-cache",
+    },
+  });
+
+  const status = response.status();
+
+  expect([200, 404]).toContain(status);
+
+  if (status === 404) {
+    return {
+      status,
+      hash: null,
+    };
+  }
+
+  const body = await response.body();
+
+  return {
+    status,
+    hash: createHash("sha256").update(body).digest("hex"),
+  };
+}
+
+/**
+ * Verify that a rejected request did not change
+ * the user's existing private profile photo.
+ */
+async function expectPhotoUnchanged(
+  request: APIRequestContext,
+  original: Awaited<ReturnType<typeof getPhotoSnapshot>>,
+) {
+  const current = await getPhotoSnapshot(request);
+
+  expect(current).toEqual(original);
+}
 
 test.describe("Milicsi AI Profile Photo Abuse Protection", () => {
   test.use({
     storageState: "playwright/.auth/profile-photo-user.json",
   });
 
-  async function expectNoPrivatePhoto(
-    request: import("@playwright/test").APIRequestContext,
-  ) {
-    const response = await request.get(IMAGE_API);
-    expect(response.status()).toBe(404);
-  }
+  let originalPhoto: Awaited<ReturnType<typeof getPhotoSnapshot>>;
 
   test.beforeEach(async ({ request }) => {
-    // Dedicated account must not have an existing
-    // private profile photo.
-    await expectNoPrivatePhoto(request);
+    originalPhoto = await getPhotoSnapshot(request);
   });
 
   test("rejects unsupported file types", async ({ page }) => {
@@ -40,7 +80,7 @@ test.describe("Milicsi AI Profile Photo Abuse Protection", () => {
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
 
-    await expectNoPrivatePhoto(page.request);
+    await expectPhotoUnchanged(page.request, originalPhoto);
   });
 
   test("rejects corrupted image files", async ({ page }) => {
@@ -62,7 +102,7 @@ test.describe("Milicsi AI Profile Photo Abuse Protection", () => {
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
 
-    await expectNoPrivatePhoto(page.request);
+    await expectPhotoUnchanged(page.request, originalPhoto);
   });
 
   test("rejects oversized images", async ({ page }) => {
@@ -84,7 +124,7 @@ test.describe("Milicsi AI Profile Photo Abuse Protection", () => {
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
 
-    await expectNoPrivatePhoto(page.request);
+    await expectPhotoUnchanged(page.request, originalPhoto);
   });
 
   test("rejects cross-origin mutations", async ({ page }) => {
@@ -99,6 +139,6 @@ test.describe("Milicsi AI Profile Photo Abuse Protection", () => {
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
 
-    await expectNoPrivatePhoto(page.request);
+    await expectPhotoUnchanged(page.request, originalPhoto);
   });
 });
