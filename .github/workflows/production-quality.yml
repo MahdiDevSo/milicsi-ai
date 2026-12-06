@@ -1,3 +1,4 @@
+
 name: Milicsi AI Production Quality
 
 on:
@@ -47,7 +48,7 @@ jobs:
         run: npm run lint
 
       - name: Drizzle migration consistency
-        run: npx drizzle-kit check
+        run: npx drizzle-kit check --dialect=postgresql --out=./drizzle
 
       - name: Run Vitest tests
         run: npx vitest run
