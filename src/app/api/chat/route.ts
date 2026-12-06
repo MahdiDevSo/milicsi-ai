@@ -2,8 +2,10 @@ import { z } from "zod";
 
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 
-import { auth } from "@/lib/auth";
+import { guardAiRequest } from "@/lib/security/ai-guard";
+
 import { getChatModel } from "@/features/ai/server/model";
+
 import { getUserPreferences } from "@/features/settings/services/user-preferences.server";
 
 import {
@@ -33,16 +35,7 @@ const requestSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  // 1. Verify session.
-  const session = await auth.api.getSession({
-    headers: request.headers,
-  });
-
-  if (!session) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  // 2. Verify request origin.
+  // 1. Verify request origin.
   const origin = request.headers.get("origin");
   const allowedURL = process.env.BETTER_AUTH_URL;
 
@@ -50,7 +43,20 @@ export async function POST(request: Request) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // 3. Parse a bounded JSON request.
+  // 2. Authenticate and enforce distributed AI rate limits.
+  const guard = await guardAiRequest(request, "chat").catch(() => null);
+
+  if (!guard) {
+    return Response.json({ error: "AI service unavailable" }, { status: 503 });
+  }
+
+  if (guard.error) {
+    return guard.error;
+  }
+
+  const userId = guard.userId;
+
+  // 3. Validate the JSON request.
   if (
     !request.headers
       .get("content-type")
@@ -68,7 +74,7 @@ export async function POST(request: Request) {
   try {
     const raw = await request.text();
 
-    if (raw.length > 20000) {
+    if (raw.length > 20_000) {
       return Response.json({ error: "Request too large" }, { status: 413 });
     }
 
@@ -86,7 +92,7 @@ export async function POST(request: Request) {
   const { id, message } = parsed.data;
 
   // 4. Check conversation ownership.
-  const conversation = await getConversation(id, session.user.id);
+  const conversation = await getConversation(id, userId);
 
   if (!conversation) {
     return Response.json({ error: "Conversation not found" }, { status: 404 });
@@ -113,17 +119,18 @@ export async function POST(request: Request) {
     conversation.title === "New chat" ? firstText.slice(0, 70) : undefined;
 
   // Save the user message before AI generation.
-  await saveConversation(id, session.user.id, messages, title);
+  await saveConversation(id, userId, messages, title);
 
   // Limit the context sent to the model.
   const modelContext = messages.slice(-20);
 
   try {
-    // Load AI preferences for the authenticated user.
-    const preferences = await getUserPreferences(session.user.id);
+    // 6. Load AI preferences for the authenticated user.
+    const preferences = await getUserPreferences(userId);
 
     const defaultInstructions = preferences.defaultInstructions?.trim() ?? "";
 
+    // 7. Stream the AI response using OpenRouter.
     const result = streamText({
       model: getChatModel(),
 
@@ -155,14 +162,14 @@ ${
       abortSignal: request.signal,
     });
 
-    // Persist the assistant response when streaming ends.
+    // 8. Persist the assistant response when streaming ends.
     return result.toUIMessageStreamResponse({
       originalMessages: messages,
 
       onFinish: async ({ messages: finished, isAborted }) => {
         if (isAborted) return;
 
-        await saveConversation(id, session.user.id, finished);
+        await saveConversation(id, userId, finished);
       },
 
       onError: () => "Unable to generate a response. Please try again.",

@@ -7,7 +7,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { imageEdits } from "@/db/image-edit-schema";
 
-import { auth } from "@/lib/auth";
+import { guardAiRequest } from "@/lib/security/ai-guard";
+
 import { getImage } from "@/features/images/server/repository";
 
 import {
@@ -78,32 +79,25 @@ export async function POST(request: Request) {
   let editId: string | undefined;
   let uploadedPath: string | undefined;
 
-  // 1. Authenticate the user.
-  let session;
-
-  try {
-    session = await auth.api.getSession({
-      headers: request.headers,
-    });
-  } catch {
-    return Response.json(
-      { error: "Authentication unavailable." },
-      { status: 503 },
-    );
-  }
-
-  if (!session) {
-    return Response.json({ error: "Unauthorized." }, { status: 401 });
-  }
-
-  const userId = session.user.id;
-
-  // 2. Validate same-origin requests.
+  // 1. Validate same-origin requests.
   const baseURL = process.env.BETTER_AUTH_URL;
 
   if (!baseURL || request.headers.get("origin") !== new URL(baseURL).origin) {
     return Response.json({ error: "Forbidden." }, { status: 403 });
   }
+
+  // 2. Authenticate and enforce distributed AI rate limits.
+  const guard = await guardAiRequest(request, "image-edit").catch(() => null);
+
+  if (!guard) {
+    return Response.json({ error: "AI service unavailable." }, { status: 503 });
+  }
+
+  if (guard.error) {
+    return guard.error;
+  }
+
+  const userId = guard.userId;
 
   // 3. Require JSON.
   if (
@@ -163,7 +157,7 @@ export async function POST(request: Request) {
       throw error;
     }
 
-    // Reuse persisted state instead of restarting OpenRouter.
+    // Reuse persisted state instead of restarting the AI provider.
     if (!reservation.created) {
       const [existing] = await db
         .select({
@@ -174,10 +168,7 @@ export async function POST(request: Request) {
         })
         .from(imageEdits)
         .where(
-          and(
-            eq(imageEdits.id, reservation.id),
-            eq(imageEdits.userId, session.user.id),
-          ),
+          and(eq(imageEdits.id, reservation.id), eq(imageEdits.userId, userId)),
         )
         .limit(1);
 
@@ -241,7 +232,7 @@ export async function POST(request: Request) {
       throw new Error("Stored image format mismatch.");
     }
 
-    // 8. Request a new edited image.
+    // 8. Request a new edited image from Cloudflare.
     const result = await editImage({
       prompt: parsed.data.prompt,
       sourceBytes: sourceImage.bytes,
