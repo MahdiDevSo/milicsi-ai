@@ -11,19 +11,21 @@ if (!databaseUrl) {
 export default defineConfig({
   dialect: "postgresql",
 
-  // Authentication and chat database schemas
+  // All version-controlled database schemas.
   schema: [
     "./src/db/auth-schema.ts",
     "./src/db/chat-schema.ts",
     "./src/db/image-schema.ts",
     "./src/db/image-edit-schema.ts",
-    "./src/db/user-preferences-schema.ts"
+    "./src/db/user-preferences-schema.ts",
+
+    // Phase 9.1: PostgreSQL AI request limits.
+    "./src/db/ai-rate-limit-schema.ts",
   ],
 
-  // Version-controlled SQL migrations
+  // Existing migration directory.
   out: "./drizzle",
 
-  // PostgreSQL database connection
   dbCredentials: {
     url: databaseUrl,
   },

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
+
 import { put, del } from "@vercel/blob";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
+import { guardAiRequest } from "@/lib/security/ai-guard";
+
 import { generateImage } from "@/features/images/server/generate-image";
 import { saveImage } from "@/features/images/server/repository";
 
@@ -20,21 +22,21 @@ export async function POST(request: Request) {
   let uploadedPath: string | undefined;
 
   try {
-    // 1. Verify the user session.
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    });
-
-    if (!session) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // 2. Verify the request origin.
+    // 1. Verify the request origin.
     const baseURL = process.env.BETTER_AUTH_URL;
 
     if (!baseURL || request.headers.get("origin") !== new URL(baseURL).origin) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
+
+    // 2. Authenticate and enforce distributed AI rate limits.
+    const guard = await guardAiRequest(request, "image-generate");
+
+    if (guard.error) {
+      return guard.error;
+    }
+
+    const userId = guard.userId;
 
     // 3. Validate the prompt.
     const body = await request.json().catch(() => null);
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
 
     const { prompt } = parsed.data;
 
-    // 4. Generate the image.
+    // 4. Generate the image using Cloudflare.
     const image = await generateImage(prompt);
     const id = randomUUID();
 
@@ -69,10 +71,10 @@ export async function POST(request: Request) {
 
     uploadedPath = blob.pathname;
 
-    // 6. Save image metadata.
+    // 6. Save image metadata for the authenticated user.
     await saveImage({
       id,
-      userId: session.user.id,
+      userId,
       prompt,
       model: image.model,
       pathname: blob.pathname,

@@ -1,96 +1,105 @@
 # ==================================================
-# MILICSI AI - GIT IGNORE
+# MILICSI AI V1 | GIT IGNORE
+# ==================================================
+# Next.js | TypeScript | Neon PostgreSQL
+# Drizzle ORM | Better Auth | OpenRouter
+# Cloudflare Workers AI | Vercel Blob
+# PostgreSQL Distributed Rate Limiting
+# Vitest | Playwright | Vercel
 # ==================================================
 
-# Dependencies
+
+# ==================================================
+# 1. DEPENDENCIES & PACKAGE MANAGERS
+# ==================================================
+
 node_modules/
 .pnp
 .pnp.*
 .yarn/install-state.gz
 
-# Next.js build output
+
+# ==================================================
+# 2. NEXT.JS & BUILD OUTPUT
+# ==================================================
+
 .next/
 out/
 build/
 dist/
 .next-tmp/
-
-# Production deployment
-.vercel/
 .output/
 
-# Environment variables and secrets
+# Next.js generated files
+next-env.d.ts
+*.tsbuildinfo
+
+
+# ==================================================
+# 3. VERCEL DEPLOYMENT
+# ==================================================
+
+.vercel/
+.vercel_build_output/
+
+
+# ==================================================
+# 4. ENVIRONMENT VARIABLES & SECRETS
+# ==================================================
+
+# Ignore all environment files containing secrets
 .env
 .env.*
+
+# Explicit environment protection
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+
+# Allow safe environment templates
 !.env.example
+!.env.production.example
+!.env.development.example
+!.env.test.example
 !.env.*.example
 
-# Private keys and certificates
+# Cloudflare local development secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Additional secret files
+*.secret
+*.secrets
+*.credentials
+
+
+# ==================================================
+# 5. PRIVATE KEYS & CERTIFICATES
+# ==================================================
+
 *.pem
 *.key
 *.p12
 *.pfx
 
-# Local credentials
 credentials.json
 service-account.json
 service-account-*.json
+
 secrets/
 .secret/
 
-# Playwright authentication state
-playwright/.auth/
-.auth/
-e2e/.auth/
-e2e/auth-state/
-storage-state.json
-storageState.json
-*.auth.json
-*-auth-state.json
-*-storage-state.json
 
-# Playwright test artifacts
-playwright-report/
-playwright/.cache/
-test-results/
-blob-report/
+# ==================================================
+# 6. DATABASE | NEON & DRIZZLE ORM
+# ==================================================
 
-# Unit test coverage
-coverage/
-.nyc_output/
-.vitest/
-
-# Temporary test images
-/test-avatar.png
-/test-avatar.jpg
-/test-avatar.webp
-
-# Temporary files and local uploads
-/tmp/
-/temp/
-/uploads/
-*.tmp
-*.temp
-*.bak
-
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts
-
-# Debug logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Development caches
-.cache/
-.turbo/
-.eslintcache
-
-# Local databases
+# Local database files
 *.sqlite
 *.sqlite3
 *.db
@@ -98,36 +107,190 @@ pnpm-debug.log*
 *.db-wal
 *.db-shm
 
-# IDE and editor configuration
-.idea/
-.vscode/
-*.swp
-*.swo
+# Local database dumps and backups
+*.dump
+*.backup
+*.sql.gz
 
-# Operating system files
-.DS_Store
-Thumbs.db
-Desktop.ini
+# Drizzle temporary files
+drizzle/.cache/
+drizzle/tmp/
+drizzle/temp/
 
-# Security and deployment reports
-security-report.json
-audit-report.json
-production-report.json
+# IMPORTANT:
+# Do NOT ignore drizzle/ or migrations/.
+# Database schemas and production migrations
+# must be committed to version control.
+# This includes migrations/ai-rate-limits.sql.
 
-# Cloudflare local configuration
-.dev.vars
-.dev.vars.*
-!.dev.vars.example
-.wrangler/
 
-# Cloudflare temporary test images
+# ==================================================
+# 7. AUTHENTICATION | BETTER AUTH
+# ==================================================
+
+# Local credentials
+.auth/
+auth-state/
+
+# Playwright authentication sessions
+playwright/.auth/
+e2e/.auth/
+e2e/auth-state/
+
+storage-state.json
+storageState.json
+
+*.auth.json
+*-auth-state.json
+*-storage-state.json
+
+
+# ==================================================
+# 8. PLAYWRIGHT TEST ARTIFACTS
+# ==================================================
+
+playwright-report/
+playwright/.cache/
+
+test-results/
+blob-report/
+
+playwright/.last-run.json
+
+
+# ==================================================
+# 9. VITEST & COVERAGE
+# ==================================================
+
+coverage/
+.nyc_output/
+.vitest/
+
+
+# ==================================================
+# 10. TEMPORARY TEST IMAGES
+# ==================================================
+
+/test-avatar.png
+/test-avatar.jpg
+/test-avatar.webp
+
 /test-cloudflare-image.jpg
 /test-cloudflare-image.png
 /test-cloudflare-image.webp
+
 /test-cloudflare-edit.jpg
 /test-cloudflare-edit.png
 /test-cloudflare-edit.webp
 
+
 # ==================================================
-# END
+# 11. LOCAL UPLOADS & TEMPORARY FILES
+# ==================================================
+
+/tmp/
+/temp/
+/uploads/
+
+*.tmp
+*.temp
+*.bak
+
+# Local image processing artifacts
+sharp-cache/
+image-cache/
+
+
+# ==================================================
+# 12. CLOUDFLARE WORKERS AI
+# ==================================================
+
+.wrangler/
+
+# Wrangler local configuration
+wrangler.local.json
+wrangler.local.jsonc
+wrangler.local.toml
+
+
+# ==================================================
+# 13. LOGS & DEBUGGING
+# ==================================================
+
+logs/
+*.log
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+debug.log
+error.log
+
+
+# ==================================================
+# 14. DEVELOPMENT CACHES
+# ==================================================
+
+.cache/
+.turbo/
+.eslintcache
+
+.parcel-cache/
+.vite/
+
+
+# ==================================================
+# 15. IDE & EDITOR CONFIGURATION
+# ==================================================
+
+.idea/
+.vscode/
+
+*.swp
+*.swo
+
+
+# ==================================================
+# 16. OPERATING SYSTEM FILES
+# ==================================================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+
+# ==================================================
+# 17. SECURITY & DEPLOYMENT REPORTS
+# ==================================================
+
+security-report.json
+audit-report.json
+production-report.json
+
+# Generated environment verification reports
+production-env-report.json
+rate-limit-report.json
+ai-provider-report.json
+
+# Generated security scan outputs
+security-reports/
+audit-reports/
+production-reports/
+
+
+# ==================================================
+# 18. LOCAL TEST DATABASE ARTIFACTS
+# ==================================================
+
+test-db/
+test-database/
+
+# Do not ignore committed database schemas
+# or migration SQL files.
+
+
+# ==================================================
+# END | MILICSI AI V1
 # ==================================================

@@ -50,6 +50,13 @@
       "when": 1796207160779,
       "tag": "0006_add_user_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796580000917,
+      "tag": "0007_dizzy_omega_red",
+      "breakpoints": true
     }
   ]
 }
