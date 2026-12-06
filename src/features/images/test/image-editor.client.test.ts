@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { requestImageEdit, uploadEditorImage } from "./image-editor.client";
+import {
+  requestImageEdit,
+  uploadEditorImage,
+} from "../services/image-editor.client";
 
 const sourceId = "11111111-1111-4111-8111-111111111111";
 const outputId = "22222222-2222-4222-8222-222222222222";
@@ -13,7 +16,15 @@ describe("Image Editor client service", () => {
   });
 
   it("uploads a file as raw binary with measured progress", async () => {
-    const file = new File(["image"], "photo.png", {
+    // Use actual PNG bytes instead of plain text.
+    const pngBytes = Uint8Array.from(
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    );
+
+    const file = new File([pngBytes], "photo.png", {
       type: "image/png",
     });
 

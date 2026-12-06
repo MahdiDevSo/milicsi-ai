@@ -1,65 +1,54 @@
 import "server-only";
 
-import { z } from "zod";
+import { getCloudflareConfig } from "@/lib/cloudflare";
 
-// Validate the provider response.
-const imageResponseSchema = z.object({
-  data: z
-    .array(
-      z.object({
-        b64_json: z.string().min(1).max(13_981_016),
-        media_type: z.enum(["image/png", "image/jpeg", "image/webp"]),
-      }),
-    )
-    .min(1),
-});
+import { parseCloudflareImage } from "./cloudflare-image-response";
 
-// Generate a single image using OpenRouter.
+// Generate a single image using Cloudflare Workers AI.
 export async function generateImage(prompt: string) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = process.env.OPENROUTER_IMAGE_MODEL;
+  const { accountId, apiToken, imageModel } = getCloudflareConfig();
 
-  if (!apiKey || !model) {
-    throw new Error("Image generation is not configured.");
-  }
+  const endpoint =
+    `https://api.cloudflare.com/client/v4/accounts/` +
+    `${accountId}/ai/run/${imageModel}`;
 
-  const response = await fetch("https://openrouter.ai/api/v1/images", {
-    method: "POST",
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
 
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
 
-    body: JSON.stringify({
-      model,
-      prompt,
-      aspect_ratio: "1:1",
-      resolution: "1K",
-    }),
+      body: JSON.stringify({
+        prompt,
+        steps: 4,
+      }),
 
-    signal: AbortSignal.timeout(90_000),
-    cache: "no-store",
-  });
+      signal: AbortSignal.timeout(90_000),
+      cache: "no-store",
+      redirect: "error",
+    });
 
-  if (!response.ok) {
-    console.error("Image provider status:", response.status);
+    console.info("Cloudflare image provider:", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      model: imageModel,
+    });
+
+    // Validate, decode and return the generated image.
+    return await parseCloudflareImage(response, imageModel);
+  } catch (error) {
+    console.error("Image generation provider failed.", {
+      errorType: error instanceof Error ? error.name : "UnknownError",
+
+      message:
+        process.env.NODE_ENV === "development" && error instanceof Error
+          ? error.message
+          : "Image provider unavailable.",
+    });
+
     throw new Error("Image generation failed.");
   }
-
-  const result = imageResponseSchema.parse(await response.json());
-
-  const image = result.data[0];
-  const bytes = Buffer.from(image.b64_json, "base64");
-
-  // Limit stored image size to 10 MiB.
-  if (bytes.length === 0 || bytes.length > 10 * 1024 * 1024) {
-    throw new Error("Invalid generated image size.");
-  }
-
-  return {
-    bytes,
-    mimeType: image.media_type,
-    model,
-  };
 }

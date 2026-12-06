@@ -94,29 +94,84 @@ function parseUploadResponse(value: unknown) {
 }
 
 /**
+ * Detect the actual image format from its file signature.
+ *
+ * Browser MIME types and file extensions may be incorrect.
+ * The server remains responsible for independent validation.
+ */
+async function detectUploadImageType(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+
+  // PNG signature.
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 137 &&
+    bytes[1] === 80 &&
+    bytes[2] === 78 &&
+    bytes[3] === 71 &&
+    bytes[4] === 13 &&
+    bytes[5] === 10 &&
+    bytes[6] === 26 &&
+    bytes[7] === 10
+  ) {
+    return "image/png" as const;
+  }
+
+  // JPEG signature.
+  if (
+    bytes.length >= 3 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes[2] === 0xff
+  ) {
+    return "image/jpeg" as const;
+  }
+
+  // WebP signature.
+  if (
+    bytes.length >= 12 &&
+    String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP"
+  ) {
+    return "image/webp" as const;
+  }
+
+  throw new ImageRequestError("Please select a supported image format.", 415);
+}
+
+/**
  * Upload raw image bytes with measured network progress.
  *
  * The server independently validates every uploaded file.
  */
-export function uploadEditorImage(
+export async function uploadEditorImage(
   file: File,
   onProgress?: (percentage: number | null) => void,
 ) {
+  // Validate the file size before reading its signature.
+  if (file.size === 0) {
+    throw new ImageRequestError("Invalid image file.");
+  }
+
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw getHttpError(413);
+  }
+
+  // Detect the actual MIME type instead of trusting file.type.
+  const mimeType = await detectUploadImageType(file);
+
+  if (!ALLOWED_TYPES.has(mimeType)) {
+    throw getHttpError(415);
+  }
+
   return new Promise<ReturnType<typeof imageItemSchema.parse>>(
     (resolve, reject) => {
-      if (
-        file.size === 0 ||
-        file.size > MAX_UPLOAD_BYTES ||
-        !ALLOWED_TYPES.has(file.type)
-      ) {
-        reject(new ImageRequestError("Invalid image file."));
-        return;
-      }
-
       const xhr = new XMLHttpRequest();
 
       xhr.open("POST", "/api/images/upload");
-      xhr.setRequestHeader("Content-Type", file.type);
+
+      xhr.setRequestHeader("Content-Type", mimeType);
+
       xhr.responseType = "text";
       xhr.timeout = 60_000;
 

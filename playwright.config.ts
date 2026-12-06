@@ -1,7 +1,10 @@
+import "dotenv/config";
+
 import { defineConfig, devices } from "@playwright/test";
 
+const BASE_URL = "http://localhost:3000";
+
 export default defineConfig({
-  // Discover only end-to-end tests.
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
 
@@ -11,12 +14,13 @@ export default defineConfig({
 
   retries: process.env.CI ? 2 : 0,
 
-  workers: process.env.CI ? 1 : undefined,
+  // Avoid concurrent authenticated tests using the same account.
+  workers: 1,
 
   reporter: "html",
 
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: BASE_URL,
 
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
@@ -34,7 +38,7 @@ export default defineConfig({
 
   webServer: {
     command: "npm run dev",
-    url: "http://localhost:3000",
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

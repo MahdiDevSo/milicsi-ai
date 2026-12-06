@@ -2,13 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+interface SignOutButtonProps {
+  appearance?: "button" | "menu";
+}
+
+export function SignOutButton({ appearance = "button" }: SignOutButtonProps) {
   const router = useRouter();
+
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -37,6 +43,41 @@ export function SignOutButton() {
     }
   }
 
+  if (appearance === "menu") {
+    return (
+      <div className="w-full">
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={handleSignOut}
+          aria-label="Sign out"
+          className="
+            flex min-h-10 w-full items-center
+            gap-3 rounded-md px-3 text-left
+            text-sm font-medium text-foreground
+            transition-colors duration-150
+            hover:bg-surface-muted
+            focus-visible:outline-2
+            focus-visible:outline-offset-2
+            focus-visible:outline-ring
+            disabled:pointer-events-none
+            disabled:opacity-50
+          "
+        >
+          <LogOut className="size-4 shrink-0" aria-hidden="true" />
+
+          <span>{isPending ? "Signing out..." : "Sign Out"}</span>
+        </button>
+
+        {error && (
+          <p role="alert" className="px-3 py-2 text-xs text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-2">
       {error && (
@@ -54,7 +95,7 @@ export function SignOutButton() {
         aria-label="Sign out"
         className="gap-2"
       >
-        <LogOut size={16} aria-hidden="true" />
+        <LogOut className="size-4" aria-hidden="true" />
 
         <span className="hidden sm:inline">
           {isPending ? "Signing out..." : "Sign out"}
