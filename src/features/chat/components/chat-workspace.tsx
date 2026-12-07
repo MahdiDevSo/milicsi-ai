@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import { useRouter } from "next/navigation";
 
 import { useChat } from "@ai-sdk/react";
@@ -23,86 +24,162 @@ interface ChatWorkspaceProps {
 }
 
 /**
+ * Extract visible text from an AI SDK message.
+ */
+function getMessageText(message: UIMessage): string {
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("");
+}
+
+/**
+ * Reset conversation-specific state when the chat ID changes.
+ */
+export function ChatWorkspace(props: ChatWorkspaceProps) {
+  return <ChatWorkspaceContent key={props.chatId} {...props} />;
+}
+
+/**
  * Milicsi AI conversation workspace.
  *
- * Features:
- * - Existing AI SDK streaming
- * - Smart conversation scrolling
- * - Dedicated message scroll container
- * - Responsive welcome and conversation states
- * - Retry and response regeneration
- * - Persistent bottom composer
- * - GlobalAppShell compatibility
+ * Supports:
+ * - Reliable AI streaming
+ * - Retry and regeneration
+ * - Empty response detection
+ * - Conversation persistence
+ * - Smart scrolling
+ * - Responsive layout
  */
-export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
+function ChatWorkspaceContent({ chatId, initialMessages }: ChatWorkspaceProps) {
   const router = useRouter();
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
+
+  const [responseError, setResponseError] = useState<string | null>(null);
 
   // Create one transport per conversation.
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
+
         credentials: "same-origin",
 
-        prepareSendMessagesRequest: ({ messages }) => ({
-          body: {
-            id: chatId,
-            message: messages[messages.length - 1],
-          },
-        }),
+        prepareSendMessagesRequest: ({ messages, trigger }) => {
+          const lastUserMessage = messages
+            .filter((message) => message.role === "user")
+            .at(-1);
+
+          return {
+            body: {
+              id: chatId,
+              trigger,
+              message: lastUserMessage,
+            },
+          };
+        },
       }),
     [chatId],
   );
 
-  // Preserve the existing AI SDK workflow.
-  const { messages, sendMessage, status, error, stop, regenerate } = useChat({
-    id: chatId,
-    messages: initialMessages,
-    transport,
+  const { messages, sendMessage, status, error, stop, regenerate, clearError } =
+    useChat({
+      id: chatId,
 
-    onFinish: () => {
-      router.refresh();
+      messages: initialMessages,
 
-      // Notify the persistent sidebar that
-      // conversation details may have changed.
-      window.dispatchEvent(new Event("milicsi:conversations-changed"));
-    },
-  });
+      transport,
+
+      onError: (error) => {
+        console.error("[CHAT_CLIENT_ERROR]", {
+          name: error.name,
+        });
+
+        setResponseError("Unable to generate a response. Please try again.");
+      },
+
+      onFinish: ({ message, isAbort, isDisconnect, isError, finishReason }) => {
+        const text = getMessageText(message).trim();
+
+        console.info("[CHAT_CLIENT_FINISHED]", {
+          isAbort,
+          isDisconnect,
+          isError,
+          finishReason,
+          responseLength: text.length,
+        });
+
+        if (isAbort) {
+          return;
+        }
+
+        if (isDisconnect) {
+          setResponseError("The connection was interrupted. Please retry.");
+
+          return;
+        }
+
+        if (isError || finishReason === "error") {
+          setResponseError("Unable to generate a response. Please try again.");
+
+          return;
+        }
+
+        if (!text) {
+          console.warn("[CHAT_CLIENT_EMPTY_RESPONSE]", {
+            finishReason,
+          });
+
+          setResponseError("The AI returned an empty response. Please retry.");
+
+          return;
+        }
+
+        setResponseError(null);
+
+        router.refresh();
+
+        // Notify the persistent sidebar.
+        window.dispatchEvent(new Event("milicsi:conversations-changed"));
+      },
+    });
 
   const hasMessages = messages.length > 0;
 
   const isBusy = status === "submitted" || status === "streaming";
 
-  const hasAssistantResponse = messages.some(
-    (message) =>
-      message.role === "assistant" &&
-      message.parts.some(
-        (part) => part.type === "text" && part.text.trim().length > 0,
-      ),
-  );
+  const lastMessage = messages.at(-1);
 
-  // Convert AI SDK messages into the existing UI format.
+  const hasAssistantResponse =
+    lastMessage?.role === "assistant" &&
+    getMessageText(lastMessage).trim().length > 0;
+
+  const hasUserMessage = messages.some((message) => message.role === "user");
+
+  const chatError =
+    responseError ??
+    (error ? "Unable to generate a response. Please try again." : null);
+
+  // Convert AI SDK messages to the existing UI format.
   const displayMessages: ChatMessageData[] = messages
     .filter(
       (message) => message.role === "user" || message.role === "assistant",
     )
     .map((message) => ({
       id: message.id,
+
       role: message.role as "user" | "assistant",
-      content: message.parts
-        .filter((part) => part.type === "text")
-        .map((part) => part.text)
-        .join(""),
+
+      content: getMessageText(message),
     }))
-    .filter((message) => message.content.length > 0);
+    .filter((message) => message.content.trim().length > 0);
 
   /**
    * Detect whether the user is near the bottom.
    *
-   * Do not force scrolling when the user
+   * Do not force scrolling while the user
    * is reading previous messages.
    */
   function handleScroll() {
@@ -119,8 +196,10 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
   }
 
   /**
-   * Keep streaming messages visible
-   * only when automatic scrolling is enabled.
+   * Keep streaming messages visible.
+   *
+   * This effect synchronizes with the DOM
+   * without updating React state.
    */
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -137,29 +216,68 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
   /**
    * Send a new user message.
    */
-  function handleSendMessage(content: string) {
+  async function handleSendMessage(content: string) {
     const text = content.trim();
 
     if (isBusy || !text) {
       return;
     }
 
-    shouldAutoScrollRef.current = true;
+    if (text.length > 4000) {
+      setResponseError("Your message must not exceed 4,000 characters.");
 
-    void sendMessage({ text });
-  }
-
-  /**
-   * Retry or regenerate the assistant response.
-   */
-  function handleRetry() {
-    if (isBusy || !hasMessages) {
       return;
     }
 
+    setResponseError(null);
+
+    clearError();
+
     shouldAutoScrollRef.current = true;
 
-    void regenerate();
+    try {
+      await sendMessage({ text });
+    } catch (error) {
+      console.error("[CHAT_SEND_ERROR]", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+
+      setResponseError("Unable to send your message. Please try again.");
+    }
+  }
+
+  /**
+   * Retry or regenerate the latest assistant response.
+   */
+  async function handleRetry() {
+    if (isBusy || !hasUserMessage) {
+      return;
+    }
+
+    setResponseError(null);
+
+    clearError();
+
+    shouldAutoScrollRef.current = true;
+
+    try {
+      await regenerate();
+    } catch (error) {
+      console.error("[CHAT_RETRY_ERROR]", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+
+      setResponseError("Unable to regenerate the response. Please try again.");
+    }
+  }
+
+  /**
+   * Stop the active generation.
+   */
+  function handleStop() {
+    setResponseError(null);
+
+    void stop();
   }
 
   return (
@@ -178,13 +296,12 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
         `}
       >
         {!hasMessages ? (
-          /* Clean empty conversation state */
           <div className="flex min-h-0 w-full flex-1 flex-col">
             <ChatWelcome />
           </div>
         ) : (
           <div className="flex w-full min-w-0 flex-col pb-4">
-            {/* Existing conversation rendering */}
+            {/* Conversation messages */}
             <ChatMessageList
               messages={displayMessages}
               isResponding={status === "submitted"}
@@ -203,34 +320,8 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
               </div>
             )}
 
-            {/* Request error */}
-            {error && (
-              <div
-                role="alert"
-                className="mx-auto w-full max-w-3xl px-4 pb-5 sm:px-6"
-              >
-                <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
-                  <p className="text-sm leading-6 text-destructive">
-                    Unable to generate a response. Please try again.
-                  </p>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isBusy}
-                    onClick={handleRetry}
-                    className="mt-3 min-h-9 gap-2 rounded-lg"
-                  >
-                    <RotateCcw className="size-4" aria-hidden="true" />
-                    Retry response
-                  </Button>
-                </div>
-              </div>
-            )}
-
             {/* Regenerate completed assistant response */}
-            {!error && status === "ready" && hasAssistantResponse && (
+            {!chatError && status === "ready" && hasAssistantResponse && (
               <div className="mx-auto w-full max-w-3xl px-4 pb-4 sm:px-6">
                 <Button
                   type="button"
@@ -244,6 +335,51 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
                 </Button>
               </div>
             )}
+
+            {/* Retry incomplete or stopped response */}
+            {!chatError &&
+              status === "ready" &&
+              hasUserMessage &&
+              !hasAssistantResponse && (
+                <div className="mx-auto w-full max-w-3xl px-4 pb-4 sm:px-6">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRetry}
+                    className="min-h-9 gap-2 rounded-lg"
+                  >
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                    Retry response
+                  </Button>
+                </div>
+              )}
+          </div>
+        )}
+
+        {/* Request and streaming errors */}
+        {chatError && (
+          <div
+            role="alert"
+            className="mx-auto w-full max-w-3xl px-4 pb-5 sm:px-6"
+          >
+            <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
+              <p className="text-sm leading-6 text-destructive">{chatError}</p>
+
+              {hasUserMessage && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={handleRetry}
+                  className="mt-3 min-h-9 gap-2 rounded-lg"
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  Retry response
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -253,7 +389,7 @@ export function ChatWorkspace({ chatId, initialMessages }: ChatWorkspaceProps) {
         <div className="mx-auto w-full max-w-3xl">
           <ChatComposer
             onSendMessage={handleSendMessage}
-            onStop={stop}
+            onStop={handleStop}
             isBusy={isBusy}
           />
         </div>
