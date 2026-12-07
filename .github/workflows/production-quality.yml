@@ -52,3 +52,8 @@ jobs:
 
       - name: Run Vitest tests
         run: npx vitest run
+              - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Full dependency security audit
+        run: npm audit --audit-level=high

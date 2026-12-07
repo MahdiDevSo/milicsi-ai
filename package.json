@@ -62,5 +62,13 @@
     "esbuild@0.18.20": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    },
+    "@vercel/cli-config": {
+      "zod": "4.6.6"
+    }
   }
 }
